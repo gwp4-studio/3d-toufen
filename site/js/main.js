@@ -23,7 +23,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)]
   const randomAvatar = name => ({ name, skin: pick(AV.skin), hair: pick(AV.hair), top: pick(AV.top), bottom: pick(AV.bottom), accColor: pick(AV.accColor), style: Math.floor(Math.random() * 4), acc: pick(AV.acc)[0] })
   let avatar = Object.assign({ name: '', skin: 'f4d2b0', hair: '2b2320', top: '3b7dd8', bottom: '3a4252', accColor: 'e0a030', style: 0, acc: 'backpack' }, store.get('toufen.avatar', {}))
-  let save = Object.assign({ money: 1000, bag: {} }, store.get('toufen.save', {}))
+  let save = Object.assign({ money: 1000, bag: {}, stamps: {} }, store.get('toufen.save', {}))
 
   // ---------- 碰撞（與 tools/check-world.mjs 同一套規則）----------
   const CELL = 20, cols = Math.ceil((B.X - B.x) / CELL), rows = Math.ceil((B.Z - B.z) / CELL)
@@ -48,6 +48,13 @@
     const cell = grid[Math.floor((z - B.z) / CELL) * cols + Math.floor((x - B.x) / CELL)]
     for (const b of cell) if (x >= b.box[0] && x <= b.box[2] && z >= b.box[1] && z <= b.box[3] && pip(b.outline, x, z)) return true
     return false
+  }
+  // 某一點上方的建物高度（沒有建物是 0）：鏡頭用它判斷主角有沒有被樓擋住
+  function topAt(x, z) {
+    if (x <= B.x + 1 || x >= B.X - 1 || z <= B.z + 1 || z >= B.Z - 1) return 0
+    const cell = grid[Math.floor((z - B.z) / CELL) * cols + Math.floor((x - B.x) / CELL)]
+    for (const b of cell) if (b.top && x >= b.box[0] && x <= b.box[2] && z >= b.box[1] && z <= b.box[3] && pip(b.outline, x, z)) return b.top
+    return 0
   }
   const D = R * Math.SQRT1_2, RING = [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [D, D], [D, -D], [-D, D], [-D, -D]]
   let npcBlocks = () => false
@@ -941,6 +948,9 @@
   ].map(k => ({ h: k[0], bg: col(k[1]), sky: col(k[2]), gnd: col(k[3]), hemi: k[4], sun: col(k[5]), power: k[6], glow: k[7], tint: col(k[8]), lamp: k[9] }))
   const savedTime = store.get('toufen.time', {})
   const clock = { mode: ['real', 'flow', 'fixed'].includes(savedTime.mode) ? savedTime.mode : 'real', hour: typeof savedTime.hour === 'number' ? savedTime.hour : 12, applied: -1 }
+  // 還沒選過時間模式的訪客如果在晚上來，先給下午的光線（第一眼看得清楚），可以再切回現實時間
+  let nightDefault = false
+  if (!savedTime.mode) { const h = (Date.now() / 3600000 + 8) % 24; if (h < 6.5 || h > 17.5) { clock.mode = 'fixed'; clock.hour = 15; nightDefault = true } }
   const realHour = () => (Date.now() / 3600000 + 8) % 24   // 臺灣時間（UTC+8）
   const DAY_SECONDS = 600                                   // 「時間流動」模式：一天 10 分鐘
   const sunDir = new T.Vector3(0.4, 1, 0.5)
@@ -1127,16 +1137,19 @@
     n.faceNow = Math.atan2(hero.x - n.x, hero.z - n.z)
     $('shopIcon').textContent = n.icon; $('shopName').textContent = n.name; $('shopLabel').textContent = n.label
     const rows = [
-      ['地址', n.addr || '（尚未登錄）'],
-      ['位置', n.road ? n.road + '旁' : '—'],
-      ['營業時間', n.hours ? hoursText(n.hours) : '（尚未登錄）'],
+      n.addr && ['地址', n.addr],
+      n.road && ['位置', n.road + '旁'],
+      n.hours && ['營業時間', hoursText(n.hours)],
       n.phone && ['電話', n.phone],
       n.cuisine && ['料理', n.cuisine.replace(/_/g, ' ').replace(/;/g, '、')],
       n.web && /^https?:\/\//.test(n.web) && ['網站', `<a href="${esc(n.web)}" target="_blank" rel="noopener noreferrer">${esc(n.web)}</a>`, true],
       n.full && ['完整店名', n.full],
-      ['資料來源', n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.from)}</a>` : esc(n.from), true],
     ].filter(Boolean)
     $('shopInfo').innerHTML = rows.map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join('')
+    // 分享這家店的連結、回報資料有誤（開 GitHub issue，內容先填好）、原始資料出處
+    const issue = 'https://github.com/gwp4-studio/3d-toufen/issues/new?title=' + encodeURIComponent('資料有誤：' + n.name) + '&body=' + encodeURIComponent(`店名：${n.name}\n編號：${n.id}\n地址：${n.addr || '（無）'}\n資料來源：${n.from || ''}\n\n哪裡不對（店名、位置、分類、已歇業…）：\n`)
+    $('shopActions').innerHTML = `<button id="shopShare">🔗 複製這家店的連結</button><a href="${esc(issue)}" target="_blank" rel="noopener noreferrer">✏️ 回報資料有誤</a>` + (n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">原始資料</a>` : '')
+    $('shopShare').onclick = () => { const url = location.origin + location.pathname + '#shop=' + encodeURIComponent(n.id); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('連結已複製，貼給朋友就能直接來到這家店'), () => { location.hash = 'shop=' + encodeURIComponent(n.id); toast('連結在網址列，請自行複製') }) }
     $('goodsHead').hidden = !n.sells
     renderGoods(n); refreshMoney()
     const pc = $('portrait').getContext('2d'); pc.imageSmoothingEnabled = false
@@ -1162,25 +1175,79 @@
       : '<p class="muted">背包是空的。走到商家店員旁邊按 E 對話，就能買東西。</p>')
       + `<p class="muted">已花費 NT$ ${total.toLocaleString()}　錢包剩 NT$ ${save.money.toLocaleString()}　·　商品與價格皆為示意，不是真實交易。</p>
          <footer><button id="resetSave">清空背包並重置錢包</button></footer>`)
-    $('resetSave').onclick = () => { save = { money: 1000, bag: {} }; store.set('toufen.save', save); refreshMoney(); openBag() }
+    $('resetSave').onclick = () => { save = { money: 1000, bag: {}, stamps: save.stamps }; store.set('toufen.save', save); refreshMoney(); openBag() }
   }
   function warp(x, z, msg) {
     const p = findStand(x, z)
     if (!p) { toast('那裡站不上去'); return }
     hero.x = p[0]; hero.z = p[1]; closeModal(); if (msg) toast(msg)
   }
+  // 最常見的幾種行業，當成搜尋的快捷鈕
+  const CHIPS = (() => { const c = new Map(); for (const n of npcs) c.set(n.label, (c.get(n.label) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).slice(0, 8).map(e => e[0]) })()
+  // 帶路：設定目的地後，畫面上方顯示方向箭頭與距離，走到就自動結束
+  let guide = null
+  function setGuide(name, x, z) { guide = { name, x, z }; closeModal(); $('guide').hidden = false; toast(`目的地：${name}，跟著上方箭頭走`) }
+  function clearGuide() { guide = null; $('guide').hidden = true }
+  $('guideStop').onclick = clearGuide
+  const gv0 = new T.Vector3(), gv1 = new T.Vector3()
+  function tickGuide() {
+    if (!guide || inside) { $('guide').hidden = true; return }
+    const dx = guide.x - hero.x, dz = guide.z - hero.z, d = Math.hypot(dx, dz)
+    if (d < 7) { toast(`到了：${guide.name}`); clearGuide(); return }
+    $('guide').hidden = false
+    const gy = H(hero.x, hero.z)
+    gv0.set(hero.x, gy, hero.z).project(cam); gv1.set(hero.x + dx / d * 6, gy, hero.z + dz / d * 6).project(cam)
+    const ang = Math.atan2(-(gv1.y - gv0.y) * innerHeight, (gv1.x - gv0.x) * innerWidth)
+    $('guideArrow').style.transform = `rotate(${ang}rad)`
+    $('guideText').textContent = `${guide.name} · ${d < 1000 ? Math.round(d / 5) * 5 + ' m' : (d / 1000).toFixed(1) + ' km'}`
+  }
+  // 集章：走到地圖上的地點附近就蓋章
+  function refreshStamps() { $('bStamp').textContent = `📍 ${Object.keys(save.stamps).length}/${W.spots.length}` }
+  function tickStamps() {
+    for (const [name, x, z] of W.spots) if (!save.stamps[name] && Math.hypot(x - hero.x, z - hero.z) < 28) {
+      save.stamps[name] = 1; store.set('toufen.save', save); refreshStamps()
+      const got = Object.keys(save.stamps).length
+      toast(got === W.spots.length ? `📍 集章完成！${W.spots.length} 個地點都走到了` : `📍 蓋章：${name}（${got}/${W.spots.length}）`)
+    }
+  }
+  // 操作說明與新手引導
+  function openHelp() {
+    openModal('❓ 操作說明', `<ul class="helplist">
+      <li><b>移動</b>${TOUCH ? '左下角搖桿' : 'WASD 或方向鍵，按住 Shift 跑步'}</li>
+      <li><b>鏡頭</b>${TOUCH ? '單指拖曳旋轉，兩指捏合縮放' : '拖曳旋轉，滾輪縮放，R 回正'}</li>
+      <li><b>對話</b>走到店口前${TOUCH ? '點畫面上的提示' : '按 E（或點畫面上的提示）'}；紅框名牌的店有示意商品</li>
+      <li><b>進出建物</b>走到門口${TOUCH ? '點提示' : '按 E'}</li>
+      <li><b>找路</b>🗺️ 地圖裡搜尋店家並設定目的地，跟著箭頭走</li>
+      <li><b>集章</b>走到地圖上的 ${W.spots.length} 個地點會自動蓋章，目前 ${Object.keys(save.stamps).length} 個</li>
+      <li><b>時間</b>右上角時鐘可切換現實時間、時間流動或固定時刻</li></ul>
+      <label class="toggle"><input type="checkbox" id="dofToggle" ${document.body.classList.contains('nodof') ? '' : 'checked'}> 畫面上下的景深模糊</label>
+      <p class="muted">商家名稱與位置來自開放圖資，可能過時或有誤；商品與價格是虛構示意，無法購買。</p>`)
+    $('dofToggle').onchange = e => { document.body.classList.toggle('nodof', !e.target.checked); store.set('toufen.nodof', !e.target.checked) }
+  }
+  function coach(step = 0) {
+    const steps = [
+      ['👋 歡迎來到頭份', `這是用開放圖資生成的頭份市區，可以自由走動。<br><br><b>移動：</b>${TOUCH ? '左下角搖桿' : 'WASD 或方向鍵（Shift 跑步）'}<br><b>鏡頭：</b>${TOUCH ? '單指拖曳旋轉、兩指縮放' : '拖曳旋轉、滾輪縮放'}` + (nightDefault ? '<br><br>現在是晚上，先幫你調成下午的光線；右上角時鐘可以改回現實時間。' : '')],
+      ['🏪 逛逛店家', `店員站在店口裡面。走到店口前，${TOUCH ? '點畫面上的提示' : '按 <kbd>E</kbd>'}就能聊天、看商家資訊。<br><br>商品與價格是示意的，不是真的購物。`],
+      ['🗺️ 找路與集章', `右上角「地圖」可以搜尋店家並設定目的地，畫面上會出現箭頭帶路。<br><br>走到地圖上的 ${W.spots.length} 個地點會自動蓋章，看看能走到幾個。<br><br>忘記怎麼操作時，按右上角的 ❓。`],
+    ]
+    if (step >= steps.length) { closeModal(); store.set('toufen.seen', 1); return }
+    openModal(steps[step][0], `<p class="coach">${steps[step][1]}</p><footer><span class="muted">${step + 1} / ${steps.length}</span><button id="coachSkip">略過</button><button id="coachNext" class="primary">${step + 1 < steps.length ? '下一步' : '開始逛'}</button></footer>`)
+    $('coachNext').onclick = () => coach(step + 1); $('coachSkip').onclick = () => coach(steps.length)
+  }
+  $('bHelp').onclick = openHelp; $('bStamp').onclick = openMap
+  if (store.get('toufen.nodof', false)) document.body.classList.add('nodof')
   function openMap() {
     const LIMIT = 120
     const list = q => {
       const hit = n => !q || (n.name + n.label + (n.road || '')).toLowerCase().includes(q)
-      const rows = (items, more) => items.slice(0, LIMIT).map(([n, i]) => `<button data-npc="${i}">${n.icon} ${esc(n.name)}</button>`).join('') + (items.length > LIMIT ? `<p class="muted">還有 ${items.length - LIMIT} ${more}，請用搜尋縮小範圍（可輸入店名、行業或路名）。</p>` : '')
+      const rows = (items, more) => items.slice(0, LIMIT).map(([n, i]) => `<div class="row"><button data-npc="${i}">${n.icon} ${esc(n.name)}</button><button class="tp" data-npc="${i}" data-tp="1" title="直接移動過去">⚡</button></div>`).join('') + (items.length > LIMIT ? `<p class="muted">還有 ${items.length - LIMIT} ${more}，請用搜尋縮小範圍（可輸入店名、行業或路名）。</p>` : '')
       const all = npcs.map((n, i) => [n, i]).filter(([n]) => hit(n)), shops = all.filter(([n]) => n.sells), others = all.filter(([n]) => !n.sells)
-      return `<h3>地點</h3>` + W.spots.map((s, i) => !q || s[0].toLowerCase().includes(q) ? `<button data-spot="${i}">📍 ${esc(s[0])}</button>` : '').join('')
+      return `<h3>地點</h3>` + W.spots.map((s, i) => !q || s[0].toLowerCase().includes(q) ? `<div class="row"><button data-spot="${i}">${save.stamps[s[0]] ? '✅' : '📍'} ${esc(s[0])}</button><button class="tp" data-spot="${i}" data-tp="1" title="直接移動過去">⚡</button></div>` : '').join('')
         + `<h3>商家（${shops.length}）</h3>` + rows(shops, '家') + `<h3>機關與服務（${others.length}）</h3>` + rows(others, '處')
     }
     openModal('🗺️ 頭份市區地圖', `<div class="maprow"><div><canvas id="bigmap" width="${mapCanvas.width}" height="${mapCanvas.height}"></canvas>
-      <p class="muted">點地圖或右側清單可以直接移動過去。紅點是可購物的商家，藍點是機關與服務，藍色方塊是公車站。北方朝上。</p></div>
-      <div class="maplist"><input id="mapSearch" placeholder="搜尋店名、行業或路名…" autocomplete="off"><div id="mapItems" class="maplist">${list('')}</div></div></div>`)
+      <p class="muted">點右側清單設定目的地，畫面上會出現箭頭帶路；按 ⚡ 或點地圖則直接移動過去。紅點是商家，藍點是機關與服務，藍色方塊是公車站。北方朝上。</p></div>
+      <div class="maplist"><input id="mapSearch" placeholder="搜尋店名、行業或路名…" autocomplete="off"><div id="mapChips">${CHIPS.map(c => `<button data-q="${c}">${c}</button>`).join('')}</div><div id="mapItems" class="maplist">${list('')}</div></div></div>`)
     const big = $('bigmap'), c = big.getContext('2d'), mx = x => (x - B.x) * MS, mz = z => (z - B.z) * MS
     c.drawImage(mapCanvas, 0, 0)
     for (const n of npcs) { c.fillStyle = n.sells ? '#e0452f' : '#3b6fd8'; c.fillRect(mx(n.x) - 1.5, mz(n.z) - 1.5, 3, 3) }
@@ -1197,9 +1264,11 @@
     $('mapSearch').oninput = e => { $('mapItems').innerHTML = list(e.target.value.trim().toLowerCase()) }
     $('mapItems').onclick = e => {
       const b = e.target.closest('button'); if (!b) return
-      if (b.dataset.spot) { const s = W.spots[+b.dataset.spot]; warp(s[1], s[2], '來到 ' + s[0]) }
-      else { const n = npcs[+b.dataset.npc]; warp(n.x + Math.sin(n.face) * 2.2, n.z + Math.cos(n.face) * 2.2, '來到 ' + n.name) }
+      const tp = b.dataset.tp
+      if (b.dataset.spot) { const s = W.spots[+b.dataset.spot]; tp ? warp(s[1], s[2], '來到 ' + s[0]) : setGuide(s[0], s[1], s[2]) }
+      else { const n = npcs[+b.dataset.npc], x = n.x + Math.sin(n.face) * 2.2, z = n.z + Math.cos(n.face) * 2.2; tp ? warp(x, z, '來到 ' + n.name) : setGuide(n.name, x, z) }
     }
+    $('mapChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('mapSearch').value = b.dataset.q; $('mapItems').innerHTML = list(b.dataset.q.toLowerCase()) }
   }
   $('bBag').onclick = openBag; $('bMap').onclick = openMap; mini.onclick = openMap
   $('bAvatar').onclick = () => { endTalk(); closeModal(); showAvatar() }
@@ -1230,8 +1299,14 @@
     dressHero(); refreshMoney()
     $('avatar').hidden = true; $('hud').hidden = false; started = true; resetCamera()
     $('aName').blur()
-    toast(`歡迎來到頭份${avatar.name ? '，' + avatar.name : ''}！`)
+    refreshStamps()
+    // 分享連結：#shop=商家編號 會直接來到那家店門口
+    const m = /shop=([^&]+)/.exec(location.hash), linked = m && npcs.find(n => n.id === decodeURIComponent(m[1]))
+    if (linked && !linkUsed) { linkUsed = true; warp(linked.x + Math.sin(linked.face) * 2.6, linked.z + Math.cos(linked.face) * 2.6, '來到 ' + linked.name) }
+    else toast(`歡迎來到頭份${avatar.name ? '，' + avatar.name : ''}！`)
+    if (!store.get('toufen.seen', 0)) coach()
   }
+  let linkUsed = false
   $('aEnter').onclick = enter
   const actx = $('avatarView').getContext('2d')
   function drawAvatarView(dt) {
@@ -1362,6 +1437,8 @@
   }
   let doorNow = null, exitNow = false
 
+  const tagList = []
+  let pitchLift = 0
   let nearest = null, roadTimer = 0, last = performance.now(), camDist = 60
   const aim = new T.Vector3()
   function currentRoad() {
@@ -1426,14 +1503,18 @@
       const d = Math.hypot(n.x - hero.x, n.z - hero.z)
       if (d < 260 && !n.group) spawnNpc(n); else if (d > 330 && n.group && talking !== n) despawnNpc(n)
       if (!n.group) { if (n.shop && d > 190) dropShop(n); continue }
-      const close = d < 55 && talking !== n
+      const close = d < 34 && talking !== n && (!n.open || (cam.position.x - n.x) * n.open.nx + (cam.position.z - n.z) * n.open.nz > 0)   // 名牌只給近處、而且看得到店口的店
+      if (close) tagList.push(n), n.tagD = d
       if (close && !n.tag) makeTag(n)
       if (n.tag) n.tag.visible = close
       if (n.sign) { if (d < 130 && !n.shop) makeShop(n); else if (d > 190 && n.shop) dropShop(n) }
-      if (close) { const k = d < 3.4 ? 1.25 : 1; n.tag.scale.set(n.tag.userData.aspect * 0.95 * k, 0.95 * k, 1); n.tag.position.y = CHAR_H + 0.35 + (d < 3.4 ? 0.12 * Math.sin(now / 180) : 0) }
+      if (close) { n.tag.material.opacity = Math.min(1, (34 - d) / 8); const k = d < 3.4 ? 1.25 : 1; n.tag.scale.set(n.tag.userData.aspect * 0.95 * k, 0.95 * k, 1); n.tag.position.y = CHAR_H + 0.35 + (d < 3.4 ? 0.12 * Math.sin(now / 180) : 0) }
       n.sprite.userData.setFrame(faceDir(n.faceNow), 0)
       if (d < bestD && (!n.open || (hero.x - n.x) * n.open.nx + (hero.z - n.z) * n.open.nz > 0.9)) { bestD = d; nearest = n }   // 店裡的店員要從店口這一側才講得到話
     }
+    // 同時最多顯示 6 塊名牌，免得整條街疊在一起
+    if (tagList.length > 6) { tagList.sort((a, b) => a.tagD - b.tagD); for (let i = 6; i < tagList.length; i++) tagList[i].tag.visible = false }
+    tagList.length = 0
     // 室內：店員就是可對話的對象；走回門口可以離開
     doorNow = null; exitNow = false
     if (inside) {
@@ -1458,7 +1539,16 @@
     const gy = H(hero.x, hero.z)
     if (talking) aim.set((hero.x + talking.x) / 2, gy - 1.4, (hero.z + talking.z) / 2)   // 鏡頭瞄低一點，讓兩人落在對話框上方
     else aim.set(hero.x, gy + 1.3, hero.z)
-    cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(camDist).add(aim)
+    // 主角被樓擋住時，鏡頭自動抬高到剛好越過那棟樓
+    let need = 0
+    if (started && !talking && !inside) {
+      const reach = Math.min(60, camDist * Math.cos(pitch))
+      for (let s = 2.5; s < reach; s += 2.5) { const t = topAt(hero.x + Math.sin(yaw) * s, hero.z + Math.cos(yaw) * s); if (t > 2) need = Math.max(need, Math.atan2(t + 2.4, s) + 0.04) }
+    }
+    const lift = Math.max(0, Math.min(1.2, need) - pitch)
+    pitchLift += (lift - pitchLift) * Math.min(1, dt * (lift > pitchLift ? 6 : 2.5))
+    const pe = pitch + pitchLift
+    cam.position.set(Math.sin(yaw) * Math.cos(pe), Math.sin(pe), Math.cos(yaw) * Math.cos(pe)).multiplyScalar(camDist).add(aim)
     cam.lookAt(aim)
     cam.updateMatrixWorld()
     if (clock.mode === 'real') clock.hour = realHour(); else if (clock.mode === 'flow') clock.hour = (clock.hour + dt * 24 / DAY_SECONDS) % 24
@@ -1468,8 +1558,8 @@
 
     renderer.render(scene, cam)
     if (started) {
-      drawMini()
-      if ((roadTimer -= dt) <= 0) { roadTimer = 0.3; if (!inside) currentRoad(); for (const g of treeTiles.values()) g.visible = Math.hypot(g.userData.c[0] - hero.x, g.userData.c[1] - hero.z) < 820 }
+      drawMini(); tickGuide()
+      if ((roadTimer -= dt) <= 0) { roadTimer = 0.3; if (!inside) tickStamps(); if (!inside) currentRoad(); for (const g of treeTiles.values()) g.visible = Math.hypot(g.userData.c[0] - hero.x, g.userData.c[1] - hero.z) < 820 }
     } else drawAvatarView(dt)
     requestAnimationFrame(frame)
   }
@@ -1477,5 +1567,6 @@
   dressHero(); applyTime(true); refreshMoney(); showAvatar()
   requestAnimationFrame(frame)
   // 供除錯與自動檢查使用
-  window.__toufen = { hero, npcs, startTalk, endTalk, stand, enter, enterBuilding, leaveBuilding, doorNearHero, get inside() { return inside }, view(y, p, z) { yaw = y; pitch = p; zoom = z }, get state() { return { started, talking: talking && talking.id, money: save.money, bag: save.bag } } }
+  $('aEnter').disabled = false; $('aEnter').textContent = '進入頭份 ▶'
+  window.__toufen = { setGuide, coach,  hero, npcs, startTalk, endTalk, stand, enter, enterBuilding, leaveBuilding, doorNearHero, get inside() { return inside }, view(y, p, z) { yaw = y; pitch = p; zoom = z }, get state() { return { started, talking: talking && talking.id, money: save.money, bag: save.bag } } }
 })()
