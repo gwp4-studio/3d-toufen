@@ -29,14 +29,14 @@ kbd { font: inherit; font-size: 11px; border: 1px solid var(--dim); border-radiu
 #place span { font-size: 12px; color: var(--gold); }
 #tools { top: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
 #wallet b { color: var(--gold); }
-#mini { right: 12px; bottom: 34px; width: 168px; height: 168px; padding: 0; cursor: pointer; image-rendering: pixelated; }
+#mini { right: 12px; bottom: 46px; width: 168px; height: 168px; padding: 0; cursor: pointer; image-rendering: pixelated; }
 #prompt { left: 50%; bottom: 22%; transform: translateX(-50%); padding: 10px 16px; font-size: 15px; white-space: nowrap; animation: bob 1.1s ease-in-out infinite; }
 #prompt b { color: var(--gold); }
 @keyframes bob { 50% { transform: translate(-50%, -4px); } }
 #help { left: 12px; bottom: 10px; font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000c; }
-#credit { right: 12px; bottom: 10px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000c; max-width: 44vw; text-align: right; }
+#credit { right: 12px; bottom: 10px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000c; max-width: 58vw; text-align: right; line-height: 1.35; }
 #credit a { color: inherit; pointer-events: auto; }
-#help { max-width: 50vw; }
+#help { max-width: 38vw; }
 #pad { left: 22px; bottom: 44px; width: 108px; height: 108px; border-radius: 50%; background: #171b3380; border: 3px solid var(--line); display: none; touch-action: none; }
 #pad i { position: absolute; left: 31px; top: 31px; width: 40px; height: 40px; border-radius: 50%; background: var(--line); }
 @media (pointer: coarse) { #pad { display: block; } #help { display: none; } }
