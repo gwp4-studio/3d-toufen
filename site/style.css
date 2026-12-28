@@ -7,7 +7,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe0ee; col
 #stage, #stage canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 [hidden] { display: none !important; }
 
-/* HD-2D 的移軸景深：上下兩條模糊帶 + 暗角 */
+/* 移軸景深：上下兩條模糊帶 + 暗角 */
 .tilt { position: fixed; left: 0; right: 0; pointer-events: none; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .tilt.top { top: 0; height: 26%; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
 .tilt.bottom { bottom: 0; height: 20%; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }

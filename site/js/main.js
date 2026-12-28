@@ -1,4 +1,4 @@
-// 走讀頭份：由 world.js（OSM 轉出的世界資料）建出可走的 HD-2D 街區。
+// 走讀頭份：由 world.js（OSM 轉出的世界資料）建出可走的像素風 3D 街區。
 // 3D 場景 + 像素看板角色 + 斜俯視鏡頭 + 移軸景深，概念取自 hd2d-world-builder。
 (() => {
   const T = window.THREE, W = window.WORLD, S = window.Sprites
@@ -411,6 +411,10 @@
   const gWalls = wallMats.map(() => new TiledGeo()), gShop = new TiledGeo(), gRoof = new TiledGeo(), gTin = new TiledGeo(), gProp = new TiledGeo()
   const rect = (cx, cz, w, d, ang) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, z]) => [cx + x * Math.cos(ang) - z * Math.sin(ang), cz + x * Math.sin(ang) + z * Math.cos(ang)])
   const ngon = (cx, cz, rad, n) => Array.from({ length: n }, (_, k) => [cx + Math.cos(k / n * Math.PI * 2) * rad, cz + Math.sin(k / n * Math.PI * 2) * rad])
+  // 店口：店員所在的建物在一樓牆面開口，裡面是一小間店面（資料在 npc.open）
+  const opens = new Map()
+  for (const n of W.npcs) if (n.open && n.bi != null) (opens.get(n.bi) || opens.set(n.bi, []).get(n.bi)).push(n.open)
+  const FLOOR_Y = 0.17, floorC = col('b9b3a8'), ceilC = col('6f6a66')
   W.buildings.forEach((b, i) => {
     // 個別建模：造型（b.kind）、臨路面（b.fronts）、窗型（b.win）、材質（b.style）都是這一棟自己的
     const r = lcg(i * 7919 + 13), tint = col(b.tint), base = 3.3, st = b.style || 0, o = b.outline, kind = b.kind || 'shop'
@@ -434,7 +438,35 @@
         if (len < 0.05) continue
         const nx = (bz - az) / len * sgn, nz = -(bx - ax) / len * sgn, n = Math.max(1, Math.round(len / 4)), isFront = own && fronts.has(e)
         let yb = y0
-        if (own && hasShop && isFront) {
+        const ops = own ? (opens.get(i) || []).filter(p => p.e === e).sort((p, q) => p.a - q.a) : []
+        if (ops.length) {
+          // 這面牆有店口：一樓改成一段一段畫，店口留空，裡面補上地板、側牆、後牆與天花板
+          const gb = Math.min(base, y1), H = Math.min(3.0, gb - 0.25), ux = (bx - ax) / len, uz = (bz - az) / len
+          const shopFace = hasShop && isFront, ac = col(AWNING[awn]), inner = tint.clone().lerp(col('ffffff'), 0.35).multiplyScalar(0.8)
+          const piece = (s0, s1, ya, yc) => {
+            if (s1 - s0 < 0.05 || yc - ya < 0.02) return
+            const x0 = ax + ux * s0, z0 = az + uz * s0, x1 = ax + ux * s1, z1 = az + uz * s1
+            if (shopFace && ya < 0) { for (let s = s0; s < s1 - 0.05; s += 4) { const t = Math.min(s1, s + 4), u = ((Math.round(uShop * 4) + Math.floor(s / 4)) % 4) / 4; gs.seg(ax + ux * s, az + uz * s, ax + ux * t, az + uz * t, ya, yc, ac, nx, nz, flip, u + 0.003, u + 0.003 + 0.244 * (t - s) / 4, ya / 3.3, yc / 3.3) } }
+            else gw.seg(x0, z0, x1, z1, ya, yc, tint, nx, nz, flip, 7 / 8 + 0.002, 1 - 0.002, ya / 13.2 + vOff, yc / 13.2 + vOff)
+          }
+          let cur = 0
+          for (const p of ops) {
+            piece(cur, p.a, y0, gb); cur = p.b
+            const x0 = ax + ux * p.a, z0 = az + uz * p.a, x1 = ax + ux * p.b, z1 = az + uz * p.b, ix = -nx * p.d, iz = -nz * p.d
+            gw.seg(x0, z0, x1, z1, y0, FLOOR_Y, tint, nx, nz, flip, 7 / 8 + 0.002, 1 - 0.002, y0 / 13.2 + vOff, FLOOR_Y / 13.2 + vOff)
+            gw.seg(x0, z0, x1, z1, H, gb, tint, nx, nz, flip, 7 / 8 + 0.002, 1 - 0.002, vOff, vOff + 0.01)
+            gp.face([[x0, FLOOR_Y, z0], [x1, FLOOR_Y, z1], [x1 + ix, FLOOR_Y, z1 + iz], [x0 + ix, FLOOR_Y, z0 + iz]], [0, 1, 0], floorC)
+            gp.face([[x0, H, z0], [x1, H, z1], [x1 + ix, H, z1 + iz], [x0 + ix, H, z0 + iz]], [0, 1, 0], ceilC)
+            gp.face([[x0, FLOOR_Y, z0], [x0 + ix, FLOOR_Y, z0 + iz], [x0 + ix, H, z0 + iz], [x0, H, z0]], [ux, 0, uz], inner)
+            gp.face([[x1, FLOOR_Y, z1], [x1 + ix, FLOOR_Y, z1 + iz], [x1 + ix, H, z1 + iz], [x1, H, z1]], [-ux, 0, -uz], inner)
+            gp.face([[x0 + ix, FLOOR_Y, z0 + iz], [x1 + ix, FLOOR_Y, z1 + iz], [x1 + ix, H, z1 + iz], [x0 + ix, H, z0 + iz]], [nx, 0, nz], inner.clone().multiplyScalar(0.9))
+            Object.assign(p, { h: H, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, nx, nz, awn: shopFace })
+          }
+          piece(cur, len, y0, gb)
+          if (shopFace) gp.ledge(ax, az, bx, bz, nx, nz, 1.0, 3.96, 4.12, ac.clone().multiplyScalar(0.9))
+          yb = gb
+          if (y1 - yb < 0.05) continue
+        } else if (own && hasShop && isFront) {
           // 一樓店面只開在臨路的那一面，雨遮向外挑出
           for (let j = 0; j < n; j++) {
             const t0 = j / n, t1 = (j + 1) / n, x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1
@@ -748,10 +780,9 @@
     const [bg, fg] = seen ? [seen.bg, seen.fg] : brand ? [brand[1], brand[2]] : (pal => pal[Math.floor(r() * pal.length)])(PALETTE[kind] || PALETTE.retail)
     const main = bg === '#ffffff' || bg === '#f7f3e6' ? fg : bg
     const C = { main, accent: fg === '#ffffff' ? '#ffd98a' : fg, light: ['#ece8df', '#e6e2d6', '#efe6dc'][Math.floor(r() * 3)], s1: brand?.[3]?.[0] || main, s2: brand?.[3]?.[1] || '#ffffff', s3: brand?.[3]?.[2] || main }
-    // 門面 + 上方橫招牌畫在同一張圖上
-    const c = canvas(256, 296, ctx => {
-      ctx.imageSmoothingEnabled = false
-      ctx.drawImage(Art.front(kind, C, seedNum), 0, 72, 256, 224)
+    // 橫招牌掛在店口上方；店面的陳設畫在店口裡面的後牆上，前面擺一座櫃台
+    const op = n.open, w = op.b - op.a, sf = n.face
+    const c = canvas(256, 72, ctx => {
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 72)
       ctx.strokeStyle = fg; ctx.globalAlpha = 0.85; ctx.lineWidth = 4; ctx.strokeRect(4, 4, 248, 64); ctx.globalAlpha = 1
       ctx.fillStyle = '#00000030'; ctx.fillRect(0, 68, 256, 4)
@@ -762,11 +793,20 @@
     })
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.magFilter = T.NearestFilter; tex.anisotropy = 4
     const mat = lit({ vertexColors: false, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: signGlow })
-    const group = new T.Group(), plane = new T.Mesh(new T.PlaneGeometry(3.4, 3.93), mat)
-    const sf = n.sf ?? n.face   // 招牌朝向：通常和店員一樣，掛在側邊牆面時用牆面的方向
-    plane.position.set(n.sign[0], 1.985, n.sign[1]); plane.rotation.y = sf; plane.receiveShadow = true
-    group.add(plane)
-    const mats = [mat], texs = [tex]
+    const group = new T.Group(), plane = new T.Mesh(new T.PlaneGeometry(w + 0.3, 0.95), mat)
+    // 有雨遮的店面，招牌立在雨遮前緣（從上方看才不會被雨遮蓋住）
+    const so = op.awn ? 1.04 : 0.1, sy = op.awn ? 4.08 : op.h + 0.475
+    plane.position.set(op.cx + op.nx * so, sy, op.cz + op.nz * so); plane.rotation.y = sf; plane.material.side = T.DoubleSide
+    const bc = canvas(256, 224, ctx => { ctx.imageSmoothingEnabled = false; ctx.drawImage(Art.front(kind, C, seedNum), 0, 0, 256, 224) })
+    const bt = new T.CanvasTexture(bc); bt.colorSpace = T.SRGBColorSpace; bt.magFilter = T.NearestFilter
+    const bm = lit({ vertexColors: false, map: bt, emissive: 0xffffff, emissiveMap: bt, emissiveIntensity: 0.35 })
+    const back = new T.Mesh(new T.PlaneGeometry(w, op.h - FLOOR_Y), bm)
+    back.position.set(op.cx - op.nx * (op.d - 0.04), (op.h + FLOOR_Y) / 2, op.cz - op.nz * (op.d - 0.04)); back.rotation.y = sf
+    const cm = lit({ vertexColors: false, color: main }), desk = new T.Mesh(new T.BoxGeometry(w * 0.6, 0.95, 0.42), cm)
+    const side = (r() < 0.5 ? 1 : -1) * w * 0.12
+    desk.position.set(op.cx - op.nx * 0.5 + Math.cos(sf) * side, FLOOR_Y + 0.475, op.cz - op.nz * 0.5 - Math.sin(sf) * side); desk.rotation.y = sf; desk.castShadow = true
+    group.add(plane, back, desk)
+    const mats = [mat, bm, cm], texs = [tex, bt]
     const roll = r()
     if (seen ? seen.v && n.wallTop > 5 : n.wallTop > 7.2 && roll < 0.8) {
       const vbg = seen?.vbg || bg, vfg = seen?.vfg || fg
@@ -826,20 +866,55 @@
   const npcs = W.npcs.map(n => ({ ...n, sprite: null, tag: null, shop: null, group: null, faceNow: n.face }))
   function spawnNpc(n) {
     n.sprite = character(n.look); n.group = new T.Group()
-    n.group.add(n.sprite, blob()); n.group.position.set(n.x, sideY(n.x, n.z), n.z); scene.add(n.group)
+    n.group.add(n.sprite, blob()); n.group.position.set(n.x, n.open ? FLOOR_Y : sideY(n.x, n.z), n.z); scene.add(n.group)
+    if (n.cart) addCart(n)
+  }
+  // 攤販的餐車：車身、檯面、遮陽棚與寫著店名的布條；擺不進店裡的商家（cart = 2）用摺疊桌加大陽傘
+  const cartMats = new Map(), cartMat = hex => cartMats.get(hex) || cartMats.set(hex, new T.MeshLambertMaterial({ color: '#' + hex })).get(hex)
+  const CG = { body: new T.BoxGeometry(1.9, 0.85, 0.8), top: new T.BoxGeometry(2.05, 0.06, 0.95), post: new T.BoxGeometry(0.05, 1.1, 0.05), roof: new T.BoxGeometry(2.3, 0.1, 1.5), wheel: new T.CylinderGeometry(0.24, 0.24, 0.1, 10).rotateZ(Math.PI / 2), pot: new T.CylinderGeometry(0.2, 0.17, 0.22, 8), table: new T.BoxGeometry(1.8, 0.06, 0.8), leg: new T.BoxGeometry(0.05, 0.8, 0.05), pole: new T.CylinderGeometry(0.03, 0.03, 2.5, 6), umb: new T.ConeGeometry(1.5, 0.55, 8), flag: new T.PlaneGeometry(2.1, 0.44) }
+  const CART_C = ['d9534f', 'e0a030', '3b7dd8', '39a36b', 'e86a9a', '2f9aa8', 'c0392b', 'f2b134']
+  function addCart(n) {
+    const seedNum = [...n.id].reduce((t, ch) => (t * 31 + ch.charCodeAt(0)) >>> 0, 7), r = lcg(seedNum), hue = CART_C[Math.floor(r() * CART_C.length)]
+    const g = new T.Group(), put = (geo, hex, x, y, z) => { const m = new T.Mesh(geo, cartMat(hex)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m }
+    if (n.cart === 1) {
+      put(CG.body, hue, 0, 0.72, 0); put(CG.top, 'd9dcdf', 0, 1.18, 0)
+      for (const [x, z] of [[-0.95, -0.4], [0.95, -0.4], [-0.95, 0.4], [0.95, 0.4]]) put(CG.post, '8a8f98', x, 1.76, z)
+      put(CG.roof, r() < 0.5 ? hue : 'f4f1e8', 0, 2.34, 0.1)
+      put(CG.wheel, '2b2b30', -1.0, 0.24, 0.15); put(CG.wheel, '2b2b30', 1.0, 0.24, 0.15)
+      put(CG.pot, 'b9bdc4', -0.5, 1.32, -0.05); put(CG.pot, '8a8f98', 0.1, 1.32, 0.1)
+    } else {
+      put(CG.table, 'e9e4d8', 0, 0.85, 0)
+      for (const [x, z] of [[-0.8, -0.3], [0.8, -0.3], [-0.8, 0.3], [0.8, 0.3]]) put(CG.leg, '8a8f98', x, 0.42, z)
+      put(CG.pole, '8a8f98', 0.6, 1.25, -0.55); put(CG.umb, hue, 0.6, 2.6, -0.55)
+      put(CG.pot, 'b9bdc4', -0.4, 0.99, 0)
+    }
+    const fc = canvas(256, 54, ctx => {
+      ctx.fillStyle = n.cart === 1 ? '#fff8e6' : '#' + hue; ctx.fillRect(0, 0, 256, 54); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 252, 50)
+      const text = n.icon + ' ' + n.name; let size = 34
+      do { ctx.font = `900 ${size}px ${FONT}`; size -= 2 } while (ctx.measureText(text).width > 236 && size > 10)
+      ctx.fillStyle = n.cart === 1 ? '#c0392b' : '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 128, 29)
+    })
+    const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace
+    const fm = new T.MeshLambertMaterial({ map: ft, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.3 })
+    const flag = new T.Mesh(CG.flag, fm); flag.position.set(0, n.cart === 1 ? 2.02 : 0.55, n.cart === 1 ? 0.86 : 0.41); g.add(flag)
+    g.position.set(Math.sin(n.face) * 0.95, 0, Math.cos(n.face) * 0.95); g.rotation.y = n.face
+    n.group.add(g); n.cartFlag = fm
   }
   function despawnNpc(n) {
     scene.remove(n.group)
     const i = tinted.indexOf(n.sprite.material); if (i >= 0) tinted.splice(i, 1)
     n.sprite.material.map.dispose(); n.sprite.material.dispose()
     if (n.tag) { n.tag.material.map.dispose(); n.tag.material.dispose() }
+    if (n.cartFlag) { n.cartFlag.map.dispose(); n.cartFlag.dispose(); n.cartFlag = null }
     n.sprite = n.group = n.tag = null
   }
   // NPC 也擋路：用網格索引，免得每一步都掃過全部店員
   const npcCells = new Map()
   for (const n of npcs) { const k = Math.floor(n.x / 8) * 4099 + Math.floor(n.z / 8); if (!npcCells.has(k)) npcCells.set(k, []); npcCells.get(k).push(n) }
+  const cartSpots = npcs.filter(n => n.cart).map(n => [n.x + Math.sin(n.face) * 0.95, n.z + Math.cos(n.face) * 0.95])
   npcBlocks = (x, z) => {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const cell = npcCells.get((Math.floor(x / 8) + i) * 4099 + Math.floor(z / 8) + j); if (cell) for (const n of cell) if (Math.hypot(n.x - x, n.z - z) < 0.75) return true }
+    for (const c of cartSpots) if (Math.abs(c[0] - x) < 1.3 && Math.hypot(c[0] - x, c[1] - z) < 1.05) return true
     return false
   }
   function makeTag(n) {
@@ -935,7 +1010,7 @@
     if (!started) { if (k === 'enter') enter(); return }
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault()
     if (e.repeat) return
-    if ((k === 'e' || k === 'enter') && !modalOpen) { if (talking) skipLine(); else if (exitNow && !nearest) leaveBuilding(); else if (doorNow && (!nearest || doorNow.dist < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))) enterBuilding(doorNow.door); else if (nearest) startTalk(nearest) }
+    if ((k === 'e' || k === 'enter') && !modalOpen) { if (talking) skipLine(); else if (exitNow && !nearest) leaveBuilding(); else if (doorNow && (!nearest || doorNow.dist + 2.2 < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))) enterBuilding(doorNow.door); else if (nearest) startTalk(nearest) }
     if (k === 't') setClock({ real: 'flow', flow: 'fixed', fixed: 'real' }[clock.mode])
     if (k === 'm' && !talking) modalOpen ? closeModal() : openMap()
     if (k === 'b' && !talking) modalOpen ? closeModal() : openBag()
@@ -1343,7 +1418,7 @@
       if (n.sign) { if (d < 130 && !n.shop) makeShop(n); else if (d > 190 && n.shop) dropShop(n) }
       if (close) { const k = d < 3.4 ? 1.25 : 1; n.tag.scale.set(n.tag.userData.aspect * 0.95 * k, 0.95 * k, 1); n.tag.position.y = CHAR_H + 0.35 + (d < 3.4 ? 0.12 * Math.sin(now / 180) : 0) }
       n.sprite.userData.setFrame(faceDir(n.faceNow), 0)
-      if (d < bestD) { bestD = d; nearest = n }
+      if (d < bestD && (!n.open || (hero.x - n.x) * n.open.nx + (hero.z - n.z) * n.open.nz > 0.9)) { bestD = d; nearest = n }   // 店裡的店員要從店口這一側才講得到話
     }
     // 室內：店員就是可對話的對象；走回門口可以離開
     doorNow = null; exitNow = false
@@ -1355,7 +1430,7 @@
     tickSignals(now)
     for (const s of landmarks) s.visible = Math.hypot(s.position.x - hero.x, s.position.z - hero.z) < 260
     const pr = $('prompt')
-    const talkFirst = nearest && !(exitNow && !nearest) && !(doorNow && doorNow.dist < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))
+    const talkFirst = nearest && !(exitNow && !nearest) && !(doorNow && doorNow.dist + 2.2 < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))
     if (!started || talking || modalOpen) pr.hidden = true
     else if (talkFirst) { pr.hidden = false; pr.innerHTML = `<kbd>E</kbd> 和 <b>${esc(nearest.name)}</b> 說話` }
     else if (exitNow) { pr.hidden = false; pr.innerHTML = `<kbd>E</kbd> 離開 <b>${esc(inside.name)}</b>` }
