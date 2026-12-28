@@ -122,7 +122,7 @@ kbd { font: inherit; font-size: 11px; border: 1px solid var(--dim); border-radiu
   .avatar-grid, .maprow { grid-template-columns: 1fr; }
   .preview { flex-direction: row; justify-content: center; }
   #avatarView { width: 96px; height: 144px; }
-  #mini { width: 110px; height: 110px; bottom: 48px; }
+  #mini { width: 110px; height: 110px; bottom: 62px; }
   #tools button.panel, .chip { font-size: 12px; padding: 5px 7px; }
   #credit { font-size: 9px; max-width: calc(100vw - 150px); }
   #place { max-width: 40vw; padding: 6px 8px; }
