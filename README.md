@@ -1,4 +1,4 @@
-# 走讀頭份 · HD-2D 街區
+# 走讀頭份 · 像素風 3D 街區
 
 苗栗縣頭份市區（約 3.5 × 4.2 km）的可走 3D 網站：像素看板角色、斜俯視鏡頭、移軸景深，
 可以和商家 NPC 對話、看商家資訊、購買示意商品，進入前先設定自己的 avatar。
@@ -108,3 +108,22 @@ three.js r170 依 MIT 授權（`site/vendor/THREE-LICENSE.txt`）。
 - 人行道：主要道路與一般街道兩側是高 17 cm 的實體人行道，遇到別條路的路面會斷開；角色走上去會跟著墊高。
 
 **室內**：走到建物門口（主要門面中央）按 E 進入，走回門口踏墊按 E 離開。室內依店家行業（商店貨架、餐飲桌椅、診所候診區…）或建物造型（住家、廠房、教室、廟、大廳）布置，店員站在櫃台後，可照常對話與購買。室內是程序化產生的示意空間，不是實際格局。
+
+## 店員進店與攤販餐車
+
+- `tools/build-world.mjs` 會替每位有所屬建物的店員在一樓牆面排一個店口（`npc.open`：邊索引、起訖位置、深度），店員站在店口裡面；同一面牆的店口不重疊，店口外必須有可走的空地。
+- 網站端畫牆時把店口留空，補上地板、側牆、後牆（店面陳設）與櫃台；橫招牌立在雨遮前緣。對話要站在店口這一側，按 E 時對話優先於進入建物。
+- 攤販（`streetfood` 類別，或店名像攤車的小吃）留在路邊，配一台餐車（`npc.cart = 1`）；所屬建物擺不下店口的商家在門外擺摺疊桌與陽傘（`npc.cart = 2`）。沒有所屬建物的商家（加油站、小祠等）仍站在戶外。
+- 攤販是依類別與店名判斷的，不是實地確認；有些其實有店面。
+- 主角被建物擋住時顯示深色剪影，建物不再挖透視洞。
+
+## 資料來源與授權
+
+- 道路、部分建物與商家：© OpenStreetMap 貢獻者，[ODbL 1.0](https://www.openstreetmap.org/copyright)。
+- 建物輪廓：Overture Maps Foundation（含 OSM 來源，ODbL）；商家（places）：Overture Maps Foundation，CDLA Permissive 2.0。
+- 地形：Mapzen Terrain Tiles（AWS Open Data），來源含 SRTM、JAXA AW3D30 等，見 https://github.com/tilezen/joerd/blob/master/docs/attribution.md 。
+- 招牌配色的部分觀察來自 Mapillary 街景（CC BY-SA），本專案只記錄屬性，不含照片。
+- `site/world.js` 與 `data/world.json` 是上述資料的衍生資料庫，依 ODbL 1.0 提供。
+- 程式碼的授權尚未決定。
+- 手機號碼不放進公開資料；商品與價格為虛構示意。
+- 店名、位置有錯，請開 [GitHub issue](https://github.com/gwp4-studio/3d-toufen/issues) 回報。

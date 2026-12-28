@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>走讀頭份 · HD-2D 街區</title>
+<title>走讀頭份 · 像素風 3D 街區</title>
+<meta name="description" content="用開放圖資生成的苗栗縣頭份市區，像素風 3D 街景，可以設定角色、逛街、和店員聊天。商品與價格為示意，無法實際購買。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="走讀頭份 · 像素風 3D 街區">
+<meta property="og:description" content="用開放圖資生成的苗栗縣頭份市區，可以設定角色、逛街、和店員聊天。商品與價格為示意。">
+<meta property="og:url" content="https://gwp4-studio.github.io/3d-toufen/">
+<meta property="og:image" content="https://gwp4-studio.github.io/3d-toufen/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,7 +37,7 @@
   <canvas id="mini" class="panel" width="168" height="168" title="點一下開啟地圖"></canvas>
   <button id="prompt" class="panel" hidden></button>
   <div id="help">WASD／方向鍵移動 · Shift 跑步 · 拖曳旋轉 · 滾輪縮放 · R 鏡頭回正 · E 對話 · M 地圖 · T 時間模式</div>
-  <div id="credit">地圖資料 © OpenStreetMap 貢獻者、Overture Maps Foundation · 部分招牌參考 Mapillary 街景（CC BY-SA） · 商品與價格為示意</div>
+  <div id="credit">地圖資料 © OpenStreetMap 貢獻者（ODbL）、Overture Maps Foundation · 地形：Mapzen／AWS Terrain Tiles · 部分招牌參考 Mapillary 街景（CC BY-SA） · 商品與價格為示意，無法購買 · 店名或位置有誤請到 github.com/gwp4-studio/3d-toufen 回報</div>
   <div id="pad"><i></i></div>
 </div>
 
@@ -41,7 +50,7 @@
       <button id="shopClose" aria-label="關閉">✕</button>
     </header>
     <dl id="shopInfo"></dl>
-    <div id="goodsHead"><h3>可購買商品</h3><span class="badge demo">示意商品</span><span id="shopMoney"></span></div>
+    <div id="goodsHead"><h3>店員推薦</h3><span class="badge demo">示意商品</span><span id="shopMoney"></span></div>
     <ul id="goods"></ul>
   </section>
   <section id="dialog" class="panel">
@@ -64,7 +73,7 @@
 <!-- 進入前的角色設定 -->
 <div id="avatar">
   <section class="panel sheet">
-    <header><h1>走讀頭份</h1><p>苗栗縣頭份市區 · 依開放圖資生成的 HD-2D 街區</p></header>
+    <header><h1>走讀頭份</h1><p>苗栗縣頭份市區 · 依開放圖資生成的像素風 3D 街區</p></header>
     <div class="avatar-grid">
       <div class="preview">
         <canvas id="avatarView" width="160" height="240"></canvas>

@@ -56,7 +56,11 @@ for (const [name, x, z] of w.spots) {
   else if (!near(x, z, 1)) fails.push(`站位「${name}」從出生點走不到`)
 }
 for (const n of w.npcs) {
-  if (solid(n.x, n.z)) fails.push(`NPC「${n.name}」站在建物裡`)
+  if (n.open) {
+    // 店裡的店員：人在建物內，店口外 3 m 內要走得到
+    if (!solid(n.x, n.z)) fails.push(`NPC「${n.name}」有店口卻不在建物裡`)
+    else if (!near(n.x + Math.sin(n.face) * 2.4, n.z + Math.cos(n.face) * 2.4, 2)) fails.push(`NPC「${n.name}」的店口外面走不到`)
+  } else if (solid(n.x, n.z)) fails.push(`NPC「${n.name}」站在建物裡`)
   else if (!near(n.x, n.z, 2)) fails.push(`NPC「${n.name}」走不到對話距離（2 m）內`)
   if (n.sells && !n.goods.length) fails.push(`NPC「${n.name}」標記為販售但沒有商品`)
 }

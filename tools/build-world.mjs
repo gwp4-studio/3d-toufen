@@ -445,6 +445,8 @@ if (fs.existsSync(path.join(root, 'data/streetscape'))) for (const f of fs.readd
 console.log(`地標（依照片建模）${seenLandmarks} 棟`)
 console.log('造型：' + Object.entries(kindCount).sort((p, q) => q[1] - p[1]).map(([k, v]) => `${k} ${v}`).join('、'))
 
+// 手機號碼可能是店主的私人電話，不放進公開資料；市話照常保留
+const landline = p => { const d = String(p || '').replace(/\D/g, ''); return /^(8869|09|9\d{8}$)/.test(d) ? '' : (p || '') }
 let unplaced = 0, nearWall = 0
 const SKINS = ['f4d2b0', 'e9be96', 'd9a67c', 'f7dcc0'], HAIRS = ['2b2320', '3a2a1e', '1d1d24', '5b4636', '6e6e74', '8a5a3a']
 const TOPS = ['d9534f', '3b7dd8', '39a36b', 'e0a030', '8a5bc4', 'e86a9a', '2f9aa8', 'f0f0ea', '4b5563']
@@ -506,7 +508,7 @@ for (const c of cand) {
   const npc = {
     id: c.id, name: c.name, full: c.full || '', cat: c.cat, label: info.label, icon: info.icon, sells: info.sells,
     x: round1(place.x), z: round1(place.z), face: Math.round(place.face * 100) / 100, road: place.road,
-    addr: c.addr || (near => near ? near[2] + '（鄰近門牌）' : '')(nearestAddr(pos[0], pos[1], 30)), phone: c.phone, hours: c.hours, web: c.web, cuisine: c.cuisine, from: c.from, link: c.link,
+    addr: c.addr || (near => near ? near[2] + '（鄰近門牌）' : '')(nearestAddr(pos[0], pos[1], 30)), phone: landline(c.phone), hours: c.hours, web: c.web, cuisine: c.cuisine, from: c.from, link: c.link,
     ...(wall ? { sign: [round1(signAt[0]), round1(signAt[1])], wallTop: wall.top, ...(signFace != null ? { sf: Math.round(signFace * 100) / 100 } : {}) } : {}),
     greeting: greetingFor(c.cat, r), goods: goodsFor(c.cat, c.name, r),
     look: (() => {
@@ -695,6 +697,66 @@ let terrain = null
 
 // 店員 → 所在建物的索引（進入建物時，店員會出現在室內）
 { const idx = new Map(buildings.map((b, i) => [b, i])); for (const [npc, b] of wallOf) if (idx.has(b)) npc.bi = idx.get(b) }
+
+// ---- 店員進店：在所屬建物的一樓牆面開一個店口，店員站在店口裡面；攤販留在路邊並配一台餐車 ----
+const VENDOR = /攤|餐車|行動|車輪餅|車輪燒|雞蛋糕|紅豆餅|地瓜球|蔥油餅|蔥抓餅|鹹酥雞|鹽酥雞|臭豆腐|滷味|香腸|烤玉米|胡椒餅|飯糰|甜甜圈|豆花/
+{
+  const pipO = (o, x, z) => { let c = false; for (let i = 0, j = o.length - 1; i < o.length; j = i++) { const [xi, zi] = o[i], [xj, zj] = o[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c } return c }
+  const NO_OPEN = new Set(['pef814de9'])   // 店口會朝向走不到的封閉天井（check-world 回報），改在門外擺攤位
+  const taken = new Map()   // 建物 → 每個邊已用掉的區間
+  let inShop = 0, carts = 0, outside = 0
+  for (const npc of npcs) {
+    if (npc.cat === 'streetfood' || (VENDOR.test(npc.name) && ['restaurant', 'variety_store', 'service', 'supermarket', 'beverages', 'cafe'].includes(npc.cat) && !/店$|館|居酒屋|專賣/.test(npc.name))) {
+      npc.cart = 1; delete npc.sign; delete npc.sf; delete npc.wallTop; carts++; continue
+    }
+    const b = wallOf.get(npc)
+    if (!b || !npc.sign) { outside++; continue }
+    if (NO_OPEN.has(npc.id)) { npc.cart = 2; delete npc.sign; delete npc.sf; delete npc.wallTop; outside++; continue }
+    const o = b.outline, n = o.length
+    let area = 0
+    for (let k = 0; k < n; k++) { const p = o[k], q = o[(k + 1) % n]; area += p[0] * q[1] - q[0] * p[1] }
+    const sgn = area > 0 ? 1 : -1
+    // 候選邊：先是招牌所在的那一面，其次臨路面，再來由長到短
+    const edges = o.map((p, e) => { const q = o[(e + 1) % n], len = Math.hypot(q[0] - p[0], q[1] - p[1]), [d, , , t] = nearestOnSeg(npc.sign[0], npc.sign[1], p[0], p[1], q[0], q[1]); return { e, p, q, len, d, t } })
+    const home = edges.reduce((a, c) => c.d < a.d ? c : a)
+    const fr = new Set(b.fronts || [])
+    const order = [home, ...edges.filter(c => c !== home).sort((a, c) => (fr.has(c.e) ? 0 : 1) - (fr.has(a.e) ? 0 : 1) || c.len - a.len)]
+    const used = taken.get(b) || taken.set(b, new Map()).get(b)
+    let done = false
+    for (const E of order) {
+      if (E.len < 2.6) continue
+      const ux = (E.q[0] - E.p[0]) / E.len, uz = (E.q[1] - E.p[1]) / E.len, ox = uz * sgn, oz = -ux * sgn
+      const w = Math.min(3.2, E.len - 0.7), list = used.get(E.e) || used.set(E.e, []).get(E.e)
+      const want = E === home ? Math.hypot(npc.sign[0] - E.p[0], npc.sign[1] - E.p[1]) : E.len / 2
+      const slots = []
+      for (let c = 0.35 + w / 2; c <= E.len - 0.35 - w / 2 + 1e-6; c += 0.5) slots.push(c)
+      slots.sort((a, c) => Math.abs(a - want) - Math.abs(c - want))
+      for (const c of slots) {
+        if (list.some(([a, z]) => c - w / 2 < z + 0.4 && c + w / 2 > a - 0.4)) continue
+        // 店口要完全落在這棟樓裡面，深度 1.5～2.8 m
+        let dep = 0
+        for (const d of [2.8, 2.2, 1.8, 1.5]) {
+          if ([-w / 2, 0, w / 2].every(s => [0.4, d + 0.25].every(dd => pipO(o, E.p[0] + ux * (c + s) - ox * dd, E.p[1] + uz * (c + s) - oz * dd)))) { dep = d; break }
+        }
+        if (!dep) continue
+        // 店口外面要站得到人（不是緊貼另一棟樓）
+        const fx = E.p[0] + ux * c + ox * 1.0, fz = E.p[1] + uz * c + oz * 1.0
+        if (inBuilding(fx, fz, 0.5) || [2.5, 4, 6, 8].some(k => inBuilding(E.p[0] + ux * c + ox * k, E.p[1] + uz * c + oz * k, 0.4))) continue
+        list.push([c - w / 2, c + w / 2])
+        const cx = E.p[0] + ux * c, cz = E.p[1] + uz * c, back = Math.min(dep - 0.55, 1.35)
+        npc.open = { e: E.e, a: Math.round((c - w / 2) * 100) / 100, b: Math.round((c + w / 2) * 100) / 100, d: dep }
+        npc.x = Math.round((cx - ox * back) * 100) / 100; npc.z = Math.round((cz - oz * back) * 100) / 100
+        npc.face = Math.round(Math.atan2(ox, oz) * 100) / 100; delete npc.sf
+        npc.sign = [Math.round((cx + ox * 0.12) * 100) / 100, Math.round((cz + oz * 0.12) * 100) / 100]
+        done = true; break
+      }
+      if (done) break
+    }
+    if (done) inShop++
+    else { npc.cart = 2; delete npc.sign; delete npc.sf; delete npc.wallTop; outside++ }   // 這棟樓擺不下店口：在門外擺攤位
+  }
+  console.log(`店員進店 ${inShop}｜攤販餐車 ${carts}｜留在戶外 ${outside}`)
+}
 const world = {
   version: 1, format: 'toufen-osm-1', name: '頭份市區',
   note: '座標單位公尺，X 向東、Z 向南、Y 向上。道路來自 OpenStreetMap；建物輪廓與商家來自 Overture Maps；src 為 gen 的建物與樹木是程序化補全；樓高多為推估；商品與價格為示意。',
