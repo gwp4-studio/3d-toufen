@@ -466,6 +466,14 @@ const edgeHit = (x, z, dx, dz, max) => {
   }
   return best
 }
+// 來源分類有時是錯的（眼鏡行被標成服飾店）：店名明確時以店名為準
+const NAME_CAT = [[/眼鏡/, 'optician'], [/藥局|藥房/, 'pharmacy'], [/牙醫|齒科/, 'dentist'], [/診所|中醫/, 'clinic'], [/機車行|車業|汽車|輪胎/, 'auto'], [/髮廊|美髮|理髮|美甲|美睫|沙龍/, 'beauty'], [/洗衣/, 'laundry'], [/書局|書店|文具/, 'books'], [/寵物/, 'pet'], [/不動產|房屋|地產/, 'realestate']]
+let recat = 0
+for (const c of cand) {
+  const hit = NAME_CAT.find(([re, k]) => re.test(c.name) && CATEGORIES[k])
+  if (hit && hit[1] !== c.cat && !['hospital', 'school', 'gov', 'place_of_worship', 'hotel', 'supermarket', 'convenience'].includes(c.cat) && !/餐|食|咖啡|茶|飯|麵|鍋/.test(c.name)) { c.cat = hit[1]; recat++ }
+}
+console.log(`依店名修正分類 ${recat} 家`)
 for (const c of cand) {
   const { pos } = c
   if (!inBounds(pos[0], pos[1], 12)) continue
@@ -508,7 +516,7 @@ for (const c of cand) {
   const npc = {
     id: c.id, name: c.name, full: c.full || '', cat: c.cat, label: info.label, icon: info.icon, sells: info.sells,
     x: round1(place.x), z: round1(place.z), face: Math.round(place.face * 100) / 100, road: place.road,
-    addr: c.addr || (near => near ? near[2] + '（鄰近門牌）' : '')(nearestAddr(pos[0], pos[1], 30)), phone: landline(c.phone), hours: c.hours, web: c.web, cuisine: c.cuisine, from: c.from, link: c.link,
+    addr: c.addr || (near => near ? near[2] + '（鄰近門牌）' : '')(nearestAddr(pos[0], pos[1], 30)), phone: landline(c.phone), hours: c.hours, web: /(^|\D)0?9\d{8}(\D|$)/.test(String(c.web || '').replace(/[-\s]/g, '')) ? '' : c.web, cuisine: c.cuisine, from: c.from, link: c.link,
     ...(wall ? { sign: [round1(signAt[0]), round1(signAt[1])], wallTop: wall.top, ...(signFace != null ? { sf: Math.round(signFace * 100) / 100 } : {}) } : {}),
     greeting: greetingFor(c.cat, r), goods: goodsFor(c.cat, c.name, r),
     look: (() => {

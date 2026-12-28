@@ -1010,7 +1010,7 @@
     if (!started) { if (k === 'enter') enter(); return }
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault()
     if (e.repeat) return
-    if ((k === 'e' || k === 'enter') && !modalOpen) { if (talking) skipLine(); else if (exitNow && !nearest) leaveBuilding(); else if (doorNow && (!nearest || doorNow.dist + 2.2 < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))) enterBuilding(doorNow.door); else if (nearest) startTalk(nearest) }
+    if ((k === 'e' || k === 'enter') && !modalOpen) { if (talking) skipLine(); else interact() }
     if (k === 't') setClock({ real: 'flow', flow: 'fixed', fixed: 'real' }[clock.mode])
     if (k === 'm' && !talking) modalOpen ? closeModal() : openMap()
     if (k === 'b' && !talking) modalOpen ? closeModal() : openBag()
@@ -1018,12 +1018,26 @@
     if (k === 'r') { resetCamera(); toast('鏡頭已回正') }
     keys.add(k)
   })
+  // 按 E 或點畫面上的提示：離開建物、進入建物、或和最近的店員說話（手機沒有鍵盤，全靠點提示）
+  function interact() {
+    if (exitNow && !nearest) leaveBuilding()
+    else if (doorNow && (!nearest || doorNow.dist + 2.2 < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))) enterBuilding(doorNow.door)
+    else if (nearest) startTalk(nearest)
+  }
+  const TOUCH = matchMedia('(pointer: coarse)').matches, KEY_HINT = TOUCH ? '<kbd>點一下</kbd>' : '<kbd>E</kbd>'
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()))
   addEventListener('blur', () => { keys.clear(); stick = [0, 0] })
   const cv = renderer.domElement
   cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(ZOOM[0], Math.min(ZOOM[1], zoom * Math.exp(e.deltaY * 0.001))) }, { passive: false })
-  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId) })
+  // 兩指捏合縮放（手機）；單指拖曳旋轉
+  const fingers = new Map()
+  let pinch = 0
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) }
+  cv.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); if (fingers.size === 2) pinch = spread() })
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, e => { fingers.delete(e.pointerId); pinch = 0 })
   cv.addEventListener('pointermove', e => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY])
+    if (fingers.size === 2 && pinch) { const d = spread(); zoom = Math.max(ZOOM[0], Math.min(ZOOM[1], zoom * pinch / Math.max(1, d))); pinch = d; drag = null; return }
     if (!drag) return
     yaw -= (e.clientX - drag[0]) * 0.004; pitch = Math.max(PITCH[0], Math.min(PITCH[1], pitch + (e.clientY - drag[1]) * 0.003))
     drag = [e.clientX, e.clientY]
@@ -1133,7 +1147,7 @@
   }
   function endTalk() { if (!talking) return; talking.faceNow = talking.face; talking = null; clearInterval(typer); $('talk').hidden = true }
   $('bye').onclick = endTalk; $('shopClose').onclick = endTalk
-  $('prompt').onclick = () => nearest && startTalk(nearest)
+  $('prompt').onclick = () => { if (started && !talking && !modalOpen) interact() }
 
   // ---------- 背包、地圖 ----------
   function openModal(title, html) { modalOpen = true; keys.clear(); $('modalTitle').textContent = title; $('modalBody').innerHTML = html; $('modal').hidden = false }
@@ -1432,9 +1446,9 @@
     const pr = $('prompt')
     const talkFirst = nearest && !(exitNow && !nearest) && !(doorNow && doorNow.dist + 2.2 < Math.hypot(nearest.x - hero.x, nearest.z - hero.z))
     if (!started || talking || modalOpen) pr.hidden = true
-    else if (talkFirst) { pr.hidden = false; pr.innerHTML = `<kbd>E</kbd> 和 <b>${esc(nearest.name)}</b> 說話` }
-    else if (exitNow) { pr.hidden = false; pr.innerHTML = `<kbd>E</kbd> 離開 <b>${esc(inside.name)}</b>` }
-    else if (doorNow) { pr.hidden = false; pr.innerHTML = `<kbd>E</kbd> 進入 <b>${esc(buildingName(doorNow.door))}</b>` }
+    else if (talkFirst) { pr.hidden = false; pr.innerHTML = `${KEY_HINT} 和 <b>${esc(nearest.name)}</b> 說話` }
+    else if (exitNow) { pr.hidden = false; pr.innerHTML = `${KEY_HINT} 離開 <b>${esc(inside.name)}</b>` }
+    else if (doorNow) { pr.hidden = false; pr.innerHTML = `${KEY_HINT} 進入 <b>${esc(buildingName(doorNow.door))}</b>` }
     else pr.hidden = true
 
     // 鏡頭：斜俯視跟隨；對話時拉近，角色設定畫面時緩慢環繞
