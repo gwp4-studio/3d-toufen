@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261229b">
 </head>
 <body>
 <div id="stage"></div>
@@ -26,7 +26,9 @@
     <button class="panel" id="bBag">🎒 背包</button>
     <button class="panel" id="bMap">🗺️ 地圖</button>
     <button class="panel" id="bTime" title="時間與光影">☀️ 12:00</button>
+    <button class="panel" id="bStamp" title="集章進度">📍 0/0</button>
     <button class="panel" id="bAvatar">🧑 角色</button>
+    <button class="panel" id="bHelp" title="操作說明">❓</button>
   </div>
   <div id="timePanel" class="panel" hidden>
     <div class="modes"><button data-mode="real">現實時間</button><button data-mode="flow">時間流動</button><button data-mode="fixed">固定</button></div>
@@ -36,6 +38,7 @@
   </div>
   <canvas id="mini" class="panel" width="168" height="168" title="點一下開啟地圖"></canvas>
   <button id="prompt" class="panel" hidden></button>
+  <div id="guide" class="panel" hidden><i id="guideArrow">➤</i><span id="guideText"></span><button id="guideStop" aria-label="取消帶路">✕</button></div>
   <div id="help">WASD／方向鍵移動 · Shift 跑步 · 拖曳旋轉 · 滾輪縮放 · R 鏡頭回正 · E 對話 · M 地圖 · T 時間模式</div>
   <div id="credit">地圖 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 貢獻者</a>、Overture Maps · 地形 Mapzen · 招牌參考 Mapillary（CC BY-SA） · 商品為示意，無法購買 · <a href="https://github.com/gwp4-studio/3d-toufen#資料來源與授權" target="_blank" rel="noopener">資料來源與回報</a></div>
   <div id="pad"><i></i></div>
@@ -50,6 +53,7 @@
       <button id="shopClose" aria-label="關閉">✕</button>
     </header>
     <dl id="shopInfo"></dl>
+    <div id="shopActions"></div>
     <div id="goodsHead"><h3>店員推薦</h3><span class="badge demo">示意商品</span><span id="shopMoney"></span></div>
     <ul id="goods"></ul>
   </section>
@@ -86,16 +90,16 @@
     </div>
     <footer>
       <button id="aRandom">🎲 隨機</button>
-      <button id="aEnter" class="primary">進入頭份 ▶</button>
+      <button id="aEnter" class="primary" disabled>載入地圖中…</button>
     </footer>
   </section>
 </div>
 
 <div id="toast"></div>
 <script src="vendor/three.js"></script>
-<script src="world.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/art.js"></script>
-<script src="js/main.js"></script>
+<script src="world.js?v=20261229b"></script>
+<script src="js/sprites.js?v=20261229b"></script>
+<script src="js/art.js?v=20261229b"></script>
+<script src="js/main.js?v=20261229b"></script>
 </body>
 </html>

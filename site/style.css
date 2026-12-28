@@ -141,3 +141,25 @@ kbd { font: inherit; font-size: 11px; border: 1px solid var(--dim); border-radiu
 #timePanel .modes button.on { border-color: var(--gold); color: var(--gold); }
 #timeSlider { width: 100%; accent-color: var(--gold); margin: 0; }
 #timePanel .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: -6px; }
+
+/* 帶路箭頭、集章、說明 */
+#guide { top: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 14px; max-width: 86vw; white-space: nowrap; }
+#guide[hidden] { display: none; }
+#guideArrow { display: inline-block; font-style: normal; color: var(--gold); font-size: 20px; line-height: 1; transition: transform .12s linear; }
+#guideText { overflow: hidden; text-overflow: ellipsis; }
+#guideStop { background: none; border: 0; color: var(--dim); padding: 2px 4px; }
+#shopActions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+#shopActions button, #shopActions a { background: #3b4270; border: 2px solid #ffffff33; border-radius: 4px; padding: 4px 9px; font-size: 12px; color: var(--text); text-decoration: none; }
+.maplist .row { display: flex; gap: 4px; }
+.maplist .row > button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maplist .row .tp { flex: none; width: 34px; text-align: center; }
+#mapChips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+#mapChips button { background: #3b4270; border: 0; border-radius: 99px; padding: 3px 9px; font-size: 12px; }
+.helplist { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 14px; }
+.helplist b { display: inline-block; min-width: 5.2em; color: var(--gold); }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; }
+.coach { font-size: 15px; line-height: 1.7; margin: 4px 0 14px; }
+.sheet footer .muted { margin-right: auto; align-self: center; }
+button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 680px) { #guide { top: 92px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { #prompt { animation: none; } #guideArrow { transition: none; } }
