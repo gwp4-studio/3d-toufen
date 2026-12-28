@@ -1,0 +1,1057 @@
+{
+ "street": "批次觀察（多個代理程式平行看 Mapillary 照片）",
+ "method": "每筆都要求在照片上讀到與店名相符的招牌文字；合併時再檢查一次：必須是該照片的候選商家、讀到的字與店名有共同字、顏色格式正確。顏色與樓層是目測。",
+ "license": "照片來源 Mapillary 貢獻者，CC BY-SA 4.0",
+ "shops": [
+  {
+   "id": "p1346e45d",
+   "name": "華城輪胎館 道路救援 夜間救援 輪胎",
+   "photo": "825863921358948",
+   "year": 2020,
+   "read": "華城 輪胎館",
+   "sign": {
+    "bg": "#1f6b66",
+    "fg": "#e0508a",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "2f4f8f",
+    "style": 5
+   }
+  },
+  {
+   "id": "p94fe23b7",
+   "name": "達雅窗簾傢飾布",
+   "photo": "792416278051365",
+   "year": 2019,
+   "read": "達雅 窗簾傢飾布",
+   "sign": {
+    "bg": "#a01820",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "8a4a48",
+    "style": 2
+   }
+  },
+  {
+   "id": "p4c0a293b",
+   "name": "7-Eleven",
+   "photo": "3706285059687357",
+   "year": 2024,
+   "read": "7-ELEVEN",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#e8541e",
+    "vertical": true
+   },
+   "building": {
+    "floors": 4,
+    "tint": "e6dcc4",
+    "style": 3
+   }
+  },
+  {
+   "id": "p1345de49",
+   "name": "頭份大碗公麵食館",
+   "photo": "1424660477869278",
+   "year": 2018,
+   "read": "大碗公麵食館",
+   "sign": {
+    "bg": "#8c1c24",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "c8a4a6",
+    "style": 0
+   }
+  },
+  {
+   "id": "p418953c5",
+   "name": "風順電器，苗栗竹南，新竹，冷氣家電",
+   "photo": "533810654294389",
+   "year": 2019,
+   "read": "風順",
+   "sign": {
+    "bg": "#e8e8e8",
+    "fg": "#1a3a8a",
+    "vertical": false
+   },
+   "building": {
+    "floors": 2,
+    "style": -1
+   }
+  },
+  {
+   "id": "pc8371666",
+   "name": "茂昌草本茶",
+   "photo": "533810654294389",
+   "year": 2019,
+   "read": "草本茶",
+   "sign": {
+    "bg": "#4a9a3a",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 2,
+    "tint": "b8b070",
+    "style": -1
+   }
+  },
+  {
+   "id": "n2779915813",
+   "name": "7-Eleven",
+   "photo": "2586505531653949",
+   "year": 2020,
+   "read": "7-ELEVEN",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#e8541e",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pd0e23dd5",
+   "name": "7-Eleven",
+   "photo": "1823193155130853",
+   "year": 2024,
+   "read": "7-ELEVEN",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#e8541e",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "d8d8d4",
+    "style": 3
+   }
+  },
+  {
+   "id": "p9caf197d",
+   "name": "7-Eleven",
+   "photo": "3650302288542929",
+   "year": 2024,
+   "read": "7-ELEVEN",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#e8452c",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "f0f0ec",
+    "style": 3
+   }
+  },
+  {
+   "id": "n6031819089",
+   "name": "100啦生猛海鮮快炒",
+   "photo": "573696510218409",
+   "year": 2018,
+   "read": "100啦快炒 / 生猛海鮮 037-594572",
+   "sign": {
+    "bg": "#1c2444",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "d9caa6",
+    "style": 3
+   }
+  },
+  {
+   "id": "p91182b98",
+   "name": "住商不動產頭份中央加盟店",
+   "photo": "573696510218409",
+   "year": 2018,
+   "read": "住商不動產",
+   "sign": {
+    "bg": "#17694a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pe87d5873",
+   "name": "五花馬水餃館 苗栗頭份門市",
+   "photo": "1816308678537893",
+   "year": 2018,
+   "read": "五花馬 水餃",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#b02a2a",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p5d1b14d9",
+   "name": "中信房屋頭份中央加盟店",
+   "photo": "309668627174464",
+   "year": 2018,
+   "read": "中信房屋 頭份中央加盟店 689-111",
+   "sign": {
+    "bg": "#e8401c",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pc7ebf801",
+   "name": "好口味餐廳",
+   "photo": "309668627174464",
+   "year": 2018,
+   "read": "口味餐館",
+   "sign": {
+    "bg": "#e0603a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pdf018ee3",
+   "name": "頭份 台銀優質當舖",
+   "photo": "309668627174464",
+   "year": 2018,
+   "read": "台銀 當",
+   "sign": {
+    "bg": "#1a1a1a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p17373cf3",
+   "name": "饕霸薑母鴨",
+   "photo": "132891748822624",
+   "year": 2019,
+   "read": "饕霸 薑母鴨",
+   "sign": {
+    "bg": "#2f6fb5",
+    "fg": "#f2d21f",
+    "vertical": false
+   }
+  },
+  {
+   "id": "pef814de9",
+   "name": "富邦人壽苗璽通訊處",
+   "photo": "132891748822624",
+   "year": 2019,
+   "read": "邦人壽",
+   "sign": {
+    "bg": "#1f9bb5",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "d8ccb8",
+    "style": 1
+   }
+  },
+  {
+   "id": "n10225003477",
+   "name": "全家便利商店 頭份尚順二店",
+   "photo": "390176278666159",
+   "year": 2019,
+   "read": "FamilyMart",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#00a040",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "e0d8c8",
+    "style": 1
+   }
+  },
+  {
+   "id": "pc78d6663",
+   "name": "凌駕社電動車",
+   "photo": "1173771387286397",
+   "year": 2024,
+   "read": "凌駕社",
+   "sign": {
+    "bg": "#2f9e94",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 2,
+    "style": -1
+   }
+  },
+  {
+   "id": "p3c2920bc",
+   "name": "新勝汽車音響隔熱紙",
+   "photo": "1027483645390001",
+   "year": 2024,
+   "read": "新勝隔熱紙（第二字解析度不足，可能誤讀；「新」「隔熱紙」清楚）",
+   "sign": {
+    "bg": "#1a1a1a",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "c9c4b8",
+    "style": 3
+   }
+  },
+  {
+   "id": "n3311152830",
+   "name": "全家便利商店",
+   "photo": "1481670127355301",
+   "year": 2026,
+   "read": "FamilyMart（在照片左側，非候選所列的右側）",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#009944",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "b5705a",
+    "style": 2
+   }
+  },
+  {
+   "id": "n2122157665",
+   "name": "7-Eleven",
+   "photo": "504002717421977",
+   "year": 2018,
+   "read": "7-ELEVEN 標誌立牌與橘綠紅條紋店招（夜間；此店列在相鄰照片 923688465129709 的候選中，但在本張才看得到）",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#008a43",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "e8e8e8",
+    "style": 3
+   }
+  },
+  {
+   "id": "p8c8c5d46",
+   "name": "鴻展汽車保養廠",
+   "photo": "929857917847540",
+   "year": 2018,
+   "read": "展汽車（直式招牌，上方被電桿遮住；前一張 218733246286306 可見橫式「鴻展汽車」；位於照片右側）",
+   "sign": {
+    "bg": "#1f5a3a",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 1,
+    "tint": "8fb0c8",
+    "style": 5
+   }
+  },
+  {
+   "id": "pc0103476",
+   "name": "長江汽車",
+   "photo": "396048135883392",
+   "year": 2022,
+   "read": "長江汽車",
+   "sign": {
+    "bg": "#d8262c",
+    "fg": "#fff2c0",
+    "vertical": true
+   },
+   "building": {
+    "floors": 1,
+    "tint": "c8c8c8",
+    "style": 5
+   }
+  },
+  {
+   "id": "p63465b3f",
+   "name": "翰群骨科專科診所",
+   "photo": "376997626859995",
+   "year": 2018,
+   "read": "翰群（招牌右半出鏡）",
+   "sign": {
+    "bg": "#2a3fa8",
+    "fg": "#ffffff",
+    "vertical": false
+   }
+  },
+  {
+   "id": "p4a58cef3",
+   "name": "茶聚",
+   "photo": "2923661471249466",
+   "year": 2018,
+   "read": "茶聚",
+   "sign": {
+    "bg": "#2b3040",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "tint": "5a4a40",
+    "style": 3
+   }
+  },
+  {
+   "id": "p3d8d453b",
+   "name": "EX Hair Salon",
+   "photo": "1413106016072495",
+   "year": 2024,
+   "read": "EX（另一張 723365795569202 同一塊白底招牌可讀到 Salon）",
+   "sign": {
+    "bg": "#f2f2f2",
+    "fg": "#1a1a1a",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "tint": "d9c9a8",
+    "style": 3
+   }
+  },
+  {
+   "id": "p7816ef6f",
+   "name": "歐都納Atunas Taiwan",
+   "photo": "1198536327274026",
+   "year": 2019,
+   "read": "歐都納 ATUNAS",
+   "sign": {
+    "bg": "#e6e2d0",
+    "fg": "#2f5a3c",
+    "vertical": true
+   },
+   "building": {
+    "floors": 4,
+    "tint": "d6cdbd",
+    "style": 3
+   }
+  },
+  {
+   "id": "p957c4994",
+   "name": "三商美邦1485",
+   "photo": "1198536327274026",
+   "year": 2019,
+   "read": "三商美邦人壽",
+   "sign": {
+    "bg": "#c8202a",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 4,
+    "tint": "d6cdbd",
+    "style": 3
+   }
+  },
+  {
+   "id": "p17c520a4",
+   "name": "小頭家宵夜快炒",
+   "photo": "1014522346934961",
+   "year": 2024,
+   "read": "小頭家",
+   "sign": {
+    "bg": "#5a2a2e",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "c9743a",
+    "style": 2
+   }
+  },
+  {
+   "id": "p930c37f7",
+   "name": "全植薆經典美容館",
+   "photo": "505148943947829",
+   "year": 2019,
+   "read": "全植薆 經典美容館",
+   "sign": {
+    "bg": "#8a1f2a",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "d8d0c2",
+    "style": 3
+   }
+  },
+  {
+   "id": "n4838652525",
+   "name": "台塑石油",
+   "photo": "492224168486247",
+   "year": 2018,
+   "read": "台塑石油",
+   "sign": {
+    "bg": "#1f8a4c",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "b8b0a0",
+    "style": 0
+   }
+  },
+  {
+   "id": "pa28ebd2c",
+   "name": "雙醬咖哩",
+   "photo": "309614977358470",
+   "year": 2018,
+   "read": "雙醬咖哩",
+   "sign": {
+    "bg": "#f0ece0",
+    "fg": "#222222",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "d8d0c2",
+    "style": 3
+   }
+  },
+  {
+   "id": "p40769384",
+   "name": "Adidas",
+   "photo": "1089115544913816",
+   "year": 2018,
+   "read": "adidas",
+   "sign": {
+    "bg": "#15151a",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "tint": "1c1c22",
+    "style": 3
+   }
+  },
+  {
+   "id": "p7b3cc036",
+   "name": "滿足養生館",
+   "photo": "475582213703302",
+   "year": 2018,
+   "read": "滿足養生館",
+   "sign": {
+    "bg": "#151515",
+    "fg": "#f2c230",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "tint": "dcd8cc",
+    "style": 3
+   }
+  },
+  {
+   "id": "p31369891",
+   "name": "詩威特 頭份和平店",
+   "photo": "522560362250553",
+   "year": 2018,
+   "read": "switer",
+   "sign": {
+    "bg": "#2c2a4a",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "tint": "dcd8cc",
+    "style": 3
+   }
+  },
+  {
+   "id": "p396cf1e8",
+   "name": "福特汽車 頭份廠",
+   "photo": "1181269699661100",
+   "year": 2024,
+   "read": "Ford / SERVICE",
+   "sign": {
+    "bg": "#1c3f94",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 2,
+    "tint": "e6e6e6",
+    "style": 3
+   }
+  },
+  {
+   "id": "pd3cca9ab",
+   "name": "櫻花廚藝",
+   "photo": "850257976537143",
+   "year": 2024,
+   "read": "櫻花廚藝",
+   "sign": {
+    "bg": "#b5763a",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 12,
+    "tint": "6e6a66",
+    "style": 0
+   }
+  },
+  {
+   "id": "pab388d83",
+   "name": "Gogoro Toufen Ziqi",
+   "photo": "1464202534462081",
+   "year": 2024,
+   "read": "gogoro",
+   "sign": {
+    "bg": "#f4f4f4",
+    "fg": "#333333",
+    "vertical": true
+   },
+   "building": {
+    "floors": 12,
+    "tint": "6e6a66",
+    "style": 0
+   }
+  },
+  {
+   "id": "p3ba66f25",
+   "name": "正新汽車商行",
+   "photo": "1634869828314823",
+   "year": 2026,
+   "read": "正新汽車（藍底橫招，字小，後兩字不清）",
+   "sign": {
+    "bg": "#1f3f9a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p8366bf93",
+   "name": "拾鑶鍋物 頭份店",
+   "photo": "434673122902648",
+   "year": 2024,
+   "read": "拾鑶",
+   "sign": {
+    "bg": "#f4f4f4",
+    "fg": "#1a1a1a",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "d8d2c4",
+    "style": 3
+   }
+  },
+  {
+   "id": "p4273752f",
+   "name": "大發床墊天絲寢具專賣",
+   "photo": "1589423695626852",
+   "year": 2026,
+   "read": "大發寢具店",
+   "sign": {
+    "bg": "#1f3a93",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 2,
+    "tint": "b0a898",
+    "style": 3
+   }
+  },
+  {
+   "id": "pfda8826f",
+   "name": "全家頭份金東興店",
+   "photo": "1091351896621652",
+   "year": 2026,
+   "read": "FamilyMart",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#0a8f4a",
+    "vertical": false
+   },
+   "building": {
+    "floors": 2,
+    "tint": "c9d3da",
+    "style": 5
+   }
+  },
+  {
+   "id": "p00bc0a13",
+   "name": "燒夜串燒",
+   "photo": "1529202277685669",
+   "year": 2024,
+   "read": "燒夜",
+   "sign": {
+    "bg": "#1a1a1a",
+    "fg": "#ffffff",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "b8b0a0",
+    "style": 3
+   }
+  },
+  {
+   "id": "p886b892f",
+   "name": "台積金大埔小吃店",
+   "photo": "1529202277685669",
+   "year": 2024,
+   "read": "台積金大埔",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#d0202a",
+    "vertical": true
+   },
+   "building": {
+    "floors": 4,
+    "tint": "8a7466",
+    "style": 3
+   }
+  },
+  {
+   "id": "pa347c751",
+   "name": "瑞元刻印配鎖行汽車晶片配製",
+   "photo": "475494077002399",
+   "year": 2018,
+   "read": "瑞元鎖行",
+   "sign": {
+    "bg": "#1faa55",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "n3303577862",
+   "name": "OK超商",
+   "photo": "234332311790616",
+   "year": 2018,
+   "read": "OK",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#e0201c",
+    "vertical": false
+   },
+   "building": {
+    "floors": 1,
+    "tint": "f2f2f2",
+    "style": 3
+   }
+  },
+  {
+   "id": "paf4e7602",
+   "name": "豪成窗簾",
+   "photo": "1005102143700169",
+   "year": 2018,
+   "read": "豪成窗簾",
+   "sign": {
+    "bg": "#1c2470",
+    "fg": "#d8283a",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p42100b46",
+   "name": "紅的花苑",
+   "photo": "210976810791272",
+   "year": 2018,
+   "read": "の花苑",
+   "sign": {
+    "bg": "#d8281c",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p5cf53972",
+   "name": "頭份薪格音樂教室",
+   "photo": "210976810791272",
+   "year": 2018,
+   "read": "薪格音樂教室",
+   "sign": {
+    "bg": "#1030c0",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pcee1ab6c",
+   "name": "黎村",
+   "photo": "484953459367654",
+   "year": 2018,
+   "read": "黎村",
+   "sign": {
+    "bg": "#d8307a",
+    "fg": "#ffe060",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "style": -1
+   }
+  },
+  {
+   "id": "p3f086589",
+   "name": "東興牛肉麵",
+   "photo": "693846912064541",
+   "year": 2022,
+   "read": "東興 水餃 牛肉麵",
+   "sign": {
+    "bg": "#a8246a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pff1112d6",
+   "name": "小農契作鮮果茶",
+   "photo": "718187532768502",
+   "year": 2022,
+   "read": "小農契作",
+   "sign": {
+    "bg": "#e59ab0",
+    "fg": "#3a2a2a",
+    "vertical": false
+   },
+   "building": {
+    "floors": 3,
+    "tint": "8c877c",
+    "style": 3
+   }
+  },
+  {
+   "id": "p5bc201db",
+   "name": "叮哥茶飲",
+   "photo": "3796554430483768",
+   "year": 2018,
+   "read": "DING GO 叮哥茶飲",
+   "sign": {
+    "bg": "#d63a30",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "n9914157230",
+   "name": "佑全保健藥妝",
+   "photo": "1476273569498279",
+   "year": 2022,
+   "read": "佑全保健藥妝 藥",
+   "sign": {
+    "bg": "#1f5a3c",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "8cc63f",
+    "style": 3
+   }
+  },
+  {
+   "id": "p1961407a",
+   "name": "龍好小吃",
+   "photo": "409939904397051",
+   "year": 2022,
+   "read": "龍好小",
+   "sign": {
+    "bg": "#f2f2f0",
+    "fg": "#1a1a1a",
+    "vertical": false
+   },
+   "building": {
+    "tint": "b3afa8",
+    "style": 3
+   }
+  },
+  {
+   "id": "n2077488381",
+   "name": "臺灣銀行 頭份分行",
+   "photo": "134485922050395",
+   "year": 2018,
+   "read": "臺灣銀行 BANK OF TAIWAN",
+   "sign": {
+    "bg": "#f4ece4",
+    "fg": "#c8283c",
+    "vertical": true
+   },
+   "building": {
+    "tint": "b39c7e",
+    "style": 3
+   }
+  },
+  {
+   "id": "pdbec7b00",
+   "name": "台灣銀行",
+   "photo": "134485922050395",
+   "year": 2018,
+   "read": "臺灣銀行 BANK OF TAIWAN",
+   "sign": {
+    "bg": "#f4ece4",
+    "fg": "#c8283c",
+    "vertical": true
+   },
+   "building": {
+    "tint": "b39c7e",
+    "style": 3
+   }
+  },
+  {
+   "id": "n2077488430",
+   "name": "85度C",
+   "photo": "935764333854678",
+   "year": 2018,
+   "read": "85°C to GO Daily Cafe",
+   "sign": {
+    "bg": "#2a2a30",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "8f8c88",
+    "style": 1
+   }
+  },
+  {
+   "id": "n4629555842",
+   "name": "茶湯會",
+   "photo": "502781161134945",
+   "year": 2018,
+   "read": "茶湯會",
+   "sign": {
+    "bg": "#f5f5f2",
+    "fg": "#2a2a2a",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p7541ac09",
+   "name": "建成冰菓室",
+   "photo": "525017962207259",
+   "year": 2018,
+   "read": "建成冰菓室",
+   "sign": {
+    "bg": "#2f4fb0",
+    "fg": "#ffffff",
+    "vertical": false
+   }
+  },
+  {
+   "id": "p49c9ecdb",
+   "name": "康寧藥局",
+   "photo": "1145885242541521",
+   "year": 2018,
+   "read": "康寧藥局",
+   "sign": {
+    "bg": "#1f5a40",
+    "fg": "#ffffff",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "e4e2dc",
+    "style": 3
+   }
+  },
+  {
+   "id": "p59b1e878",
+   "name": "康福中醫診所",
+   "photo": "278327924008767",
+   "year": 2018,
+   "read": "康福中醫診所",
+   "sign": {
+    "bg": "#2b3a9a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p3203366b",
+   "name": "La New",
+   "photo": "2123523858238587",
+   "year": 2026,
+   "read": "LA NEW",
+   "sign": {
+    "bg": "#a01e2c",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "pcf33914d",
+   "name": "順達機車行",
+   "photo": "1632090171928776",
+   "year": 2026,
+   "read": "順達機車",
+   "sign": {
+    "bg": "#1a1a1a",
+    "fg": "#ffffff",
+    "vertical": true
+   }
+  },
+  {
+   "id": "p86f4dbe5",
+   "name": "5餅2魚",
+   "photo": "1383843488792321",
+   "year": 2022,
+   "read": "5餅2魚",
+   "sign": {
+    "bg": "#e4f0f5",
+    "fg": "#2f66ad",
+    "vertical": true
+   },
+   "building": {
+    "floors": 4,
+    "tint": "b9b5ad",
+    "style": 3
+   }
+  },
+  {
+   "id": "p8035e3a6",
+   "name": "木木共學中心",
+   "photo": "790561275287059",
+   "year": 2022,
+   "read": "木木共學中心",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#c8202a",
+    "vertical": true
+   },
+   "building": {
+    "floors": 4,
+    "tint": "e6e4dc",
+    "style": 0
+   }
+  },
+  {
+   "id": "n3302150700",
+   "name": "7-Eleven",
+   "photo": "1896235757233089",
+   "year": 2022,
+   "read": "7 ELEVEN",
+   "sign": {
+    "bg": "#ffffff",
+    "fg": "#00864b",
+    "vertical": true
+   },
+   "building": {
+    "floors": 3,
+    "tint": "a8503f",
+    "style": 2
+   }
+  }
+ ]
+}

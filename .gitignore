@@ -1,0 +1,5 @@
+.env
+.env.*
+data/raw/
+data/pilot/
+.DS_Store

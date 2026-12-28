@@ -1,0 +1,19 @@
+{
+  "street": "頭份市區主要地標",
+  "method": "由 Claude 看 Mapillary 街景照片記下的外觀（樓層、外牆顏色與材質、窗型），並參考網路搜尋到的文字資料。只記屬性，不使用照片本身。標 estimate 的欄位是照片看不清楚、依文字資料或比例推估的。",
+  "license": "照片來源 Mapillary 貢獻者，CC BY-SA 4.0",
+  "buildings": [
+    { "name": "尚順購物中心", "kind": "office", "height": 36, "tint": "b9bec4", "style": 3, "win": 5, "roof": "8f949a", "photo": "229107999011380", "note": "灰色金屬板外牆、深色玻璃、黃色框飾，量體很高" },
+    { "name": "尚順育樂天地", "kind": "office", "height": 44, "tint": "c4cad0", "style": 3, "win": 6, "roof": "8f949a", "photo": "491759976764337", "note": "室內主題樂園，六層但每層挑高 6–18 m（文字資料）；外牆開窗很少", "estimate": ["height"] },
+    { "name": "尚順君樂飯店", "kind": "tower", "floors": 12, "tint": "bfd8d4", "style": 4, "win": 5, "roof": "8f949a", "photo": "491759976764337", "note": "藍綠色玻璃帷幕；住宿心得提到 8 樓客房，總樓層未查到", "estimate": ["floors"] },
+    { "name": "為恭紀念醫院", "kind": "office", "floors": 10, "tint": "a89a8e", "style": 2, "win": 5, "roof": "9a9690", "photo": "1067795062696675", "note": "灰褐色磁磚、整齊的橫向帶狀窗，約十層" },
+    { "name": "苗栗馥藝金鬱金香酒店", "kind": "tower", "floors": 10, "tint": "e6dcc0", "style": 1, "win": 0, "roof": "4a5f7a", "photo": "1442992906243103", "note": "米黃色新古典立面、藍色斜屋頂，轉角有三層高的弧形裙樓" },
+    { "name": "大全聯", "kind": "office", "height": 16, "tint": "f0f0ee", "style": 3, "win": 7, "roof": "a8a39b", "photo": "470766775673477", "note": "白色大賣場量體，正面是大片紅色招牌（照片拍攝時仍是大潤發）" },
+    { "name": "台積電AP6A", "kind": "office", "height": 32, "tint": "d3d7db", "style": 3, "win": 7, "roof": "b0b4b8", "photo": "1154789932241800", "note": "淺灰色金屬板、幾乎沒有窗的大型廠房，有深灰色直向凹槽" },
+    { "name": "台積電 AP6B", "kind": "office", "height": 32, "tint": "d3d7db", "style": 3, "win": 7, "roof": "b0b4b8", "photo": "1154789932241800", "note": "與 AP6A 同一廠區，外觀比照", "estimate": ["height", "tint"] },
+    { "name": "台積電AP6C", "kind": "office", "height": 26, "tint": "d3d7db", "style": 3, "win": 7, "roof": "b0b4b8", "photo": "1154789932241800", "note": "與 AP6A 同一廠區，外觀比照", "estimate": ["height", "tint"] }
+  ],
+  "shops": [
+    { "name": "大全聯", "year": 2024, "sign": { "bg": "#d6281e", "fg": "#ffffff", "vertical": false } }
+  ]
+}
