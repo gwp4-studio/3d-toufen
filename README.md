@@ -124,6 +124,8 @@ three.js r170 依 MIT 授權（`site/vendor/THREE-LICENSE.txt`）。
 - 地形：Mapzen Terrain Tiles（AWS Open Data），來源含 SRTM、JAXA AW3D30 等，見 https://github.com/tilezen/joerd/blob/master/docs/attribution.md 。
 - 招牌配色的部分觀察來自 Mapillary 街景（CC BY-SA），本專案只記錄屬性，不含照片。
 - `site/world.js` 與 `data/world.json` 是上述資料的衍生資料庫，依 ODbL 1.0 提供。
-- 程式碼的授權尚未決定。
+- 程式碼：Copyright © 2026 gwp4-studio，依 [GNU GPL v3.0](LICENSE) 授權。
+- 資料檔的授權與出處全文見 [LICENSE-DATA.md](LICENSE-DATA.md)。
+- `site/vendor/three.js` 為 three.js（MIT）。
 - 手機號碼不放進公開資料；商品與價格為虛構示意。
 - 店名、位置有錯，請開 [GitHub issue](https://github.com/gwp4-studio/3d-toufen/issues) 回報。
