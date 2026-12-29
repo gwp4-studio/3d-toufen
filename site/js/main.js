@@ -948,9 +948,8 @@
   ].map(k => ({ h: k[0], bg: col(k[1]), sky: col(k[2]), gnd: col(k[3]), hemi: k[4], sun: col(k[5]), power: k[6], glow: k[7], tint: col(k[8]), lamp: k[9] }))
   const savedTime = store.get('toufen.time', {})
   const clock = { mode: ['real', 'flow', 'fixed'].includes(savedTime.mode) ? savedTime.mode : 'real', hour: typeof savedTime.hour === 'number' ? savedTime.hour : 12, applied: -1 }
-  // 還沒選過時間模式的訪客如果在晚上來，先給下午的光線（第一眼看得清楚），可以再切回現實時間
-  let nightDefault = false
-  if (!savedTime.mode) { const h = (Date.now() / 3600000 + 8) % 24; if (h < 6.5 || h > 17.5) { clock.mode = 'fixed'; clock.hour = 15; nightDefault = true } }
+  // 預設跟著現實時間；晚上來的訪客在引導裡可以一鍵改成下午的光線
+  const isNight = () => clock.mode === 'real' && (clock.hour < 6.5 || clock.hour > 17.5)
   const realHour = () => (Date.now() / 3600000 + 8) % 24   // 臺灣時間（UTC+8）
   const DAY_SECONDS = 600                                   // 「時間流動」模式：一天 10 分鐘
   const sunDir = new T.Vector3(0.4, 1, 0.5)
@@ -1226,14 +1225,14 @@
   }
   function coach(step = 0) {
     const steps = [
-      ['👋 歡迎來到頭份', `這是用開放圖資生成的頭份市區，可以自由走動。<br><br><b>移動：</b>${TOUCH ? '左下角搖桿' : 'WASD 或方向鍵（Shift 跑步）'}<br><b>鏡頭：</b>${TOUCH ? '單指拖曳旋轉、兩指縮放' : '拖曳旋轉、滾輪縮放'}` + (nightDefault && clock.mode === 'fixed' ? '<br><br>現在是晚上，先幫你調成下午的光線，比較看得清楚。<br><button id="coachNight" class="btn">🌙 改看現在的夜景（窗戶和招牌會亮）</button>' : '')],
+      ['👋 歡迎來到頭份', `這是用開放圖資生成的頭份市區，可以自由走動。<br><br><b>移動：</b>${TOUCH ? '左下角搖桿' : 'WASD 或方向鍵（Shift 跑步）'}<br><b>鏡頭：</b>${TOUCH ? '單指拖曳旋轉、兩指縮放' : '拖曳旋轉、滾輪縮放'}` + (isNight() ? '<br><br>現在頭份是晚上，窗戶和招牌都亮著。想看清楚街景可以換成白天：<br><button id="coachNight" class="btn">☀️ 改成下午的光線</button>' : '')],
       ['🏪 逛逛店家', `店員站在店口裡面。走到店口前，${TOUCH ? '點畫面上的提示' : '按 <kbd>E</kbd>'}就能聊天、看商家資訊。<br><br>商品與價格是示意的，不是真的購物。`],
       ['🗺️ 找路與集章', `右上角「地圖」可以搜尋店家並設定目的地，畫面上會出現箭頭帶路。<br><br>走到地圖上的 ${W.spots.length} 個地點會自動蓋章，看看能走到幾個。<br><br>忘記怎麼操作時，按右上角的 ❓。`],
     ]
     if (step >= steps.length) { closeModal(); store.set('toufen.seen', 1); return }
     openModal(steps[step][0], `<p class="coach">${steps[step][1]}</p><footer><span class="muted">${step + 1} / ${steps.length}</span><button id="coachSkip">略過</button><button id="coachNext" class="primary">${step + 1 < steps.length ? '下一步' : '開始逛'}</button></footer>`)
     $('coachNext').onclick = () => coach(step + 1); $('coachSkip').onclick = () => coach(steps.length)
-    if ($('coachNight')) $('coachNight').onclick = () => { setClock('real'); coach(step) }
+    if ($('coachNight')) $('coachNight').onclick = () => { setClock('fixed', 15); coach(step) }
   }
   $('bHelp').onclick = openHelp; $('bStamp').onclick = openMap
   if (store.get('toufen.nodof', false)) document.body.classList.add('nodof')
